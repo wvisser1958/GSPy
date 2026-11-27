@@ -30,6 +30,7 @@ class TTurbine(TTurboComponent):
                  **kwargs):
         super().__init__(**kwargs)
         self.ierror_shaftpw = None
+        self.Wc = None
         self.Etamechdes = Etamechdes # spool mechanical efficiency
         self.TurbineType = TurbineType  # gas generator turbine providing all power required by compressor(s)
         # TurbineType = 'PT'  # heavy duty single spool or power turbine, providing power to external loads
@@ -224,6 +225,7 @@ class TTurbine(TTurboComponent):
             # v1.2 recalculate self.Wcdes adding cooling flow
             # self.Wcdes = (self.Wdes + self.W_cl_eff) * fu.GetFlowCorrectionFactor(self.fs_in_des)
             self.Wcdes = (self.fs_in_des.W + self.W_cl_eff) * fu.GetFlowCorrectionFactor(self.fs_in_des)
+            self.Wc = self.Wcdes
 
             # 1.6
             # self.map.ReadMapAndSetScaling(self.Ncdes, self.Wcdes, self.PRdes, self.Etades)
@@ -322,6 +324,7 @@ class TTurbine(TTurboComponent):
     # 2.0.0.0
     def get_outputs(self):
         out = super().get_outputs()
+        out[f"Wc_map{self.id}"] = self.Wc
 
         if self.CoolingFlows != None:
             for coolingflow in self.CoolingFlows:
@@ -331,6 +334,7 @@ class TTurbine(TTurboComponent):
 
     def get_output_units(self):
         units = super().get_output_units()
+        units[f"Wc_map{self.id}"] = "[kg/s]"
 
         if self.CoolingFlows != None:
             for coolingflow in self.CoolingFlows:
