@@ -47,7 +47,7 @@ def main():
                            DP_input_value=0.38,         # design point (DP) input
                            # off design control input ranging from 0.38 down to 0.8 with steps of -0.01
                            OD_start_value=0.38,
-                           OD_end_value=0.38,
+                           OD_end_value=0.08,
                            OD_point_step_value=-0.01,   # off design (OD) input: starting value, end value and step value OR alternatively:
                            # 1235.9, 835.9, -25,        # off design (OD) input: starting value, end value and step value OR alternatively:
 
@@ -224,6 +224,9 @@ def main():
     turbojet.Run_DP_simulation()
 
     run_OD = True
+
+    # for debug
+    turbojet.continue_next_OD_point_on_error = False
 
     if run_OD:
         # run the Off-Design (OD) simulation, to find the steady state operating points for all fsys.inputpoints

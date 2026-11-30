@@ -27,7 +27,7 @@ class TCompressor(TTurboComponent):
                  Bleeds=None,
                  wet_compression_effectiveness=0,   # 0 <= wet_compression_effectiveness <= 1, determines fraction of max compression power reduction
                                                     # benefit from evaporation during compression.
-                                                    # if >0: in case liquid water present at inlet, allow evaporation during compression, 
+                                                    # if >0: in case liquid water present at inlet, allow evaporation during compression,
                                                     # otherwise liquid water is incompressible and will kept separately in the flow state and not be compressed
                  wet_compression_stepcount = 20,    # number of intermediate plytropic compression steps in case of wet compression
                  **kwargs):    # Constructor of the class
@@ -90,6 +90,7 @@ class TCompressor(TTurboComponent):
             self.ierror_wc = self.system.add_error(self.name + '_wc', 0.0)
             # calculate parameters for output
             self.PR = self.PRdes
+            self.W_map = self.fs_in.W
         else:
             if self.SpeedOption != 'CS':
                 # self.N = self.owner.states[self.istate_n] * self.Ndes
@@ -107,7 +108,7 @@ class TCompressor(TTurboComponent):
                 out=self.fs_out,
                 eta=self.Eta,
                 Polytropic_Eta=False,  # OD eta always isentropic
-                tmp=self.fs_tmp_compression,                
+                tmp=self.fs_tmp_compression,
                 wet_effectiveness=self.wet_compression_effectiveness,
                 wet_compression_n_steps=self.wet_compression_stepcount
             )
@@ -119,6 +120,8 @@ class TCompressor(TTurboComponent):
             # may deviate from self.fs_in.mass during iteration: this is to propagate the effect of mass flow error
             # to downstream components for more stable convergence in the solver (?)
             self.fs_out.W_gas = self.W_map
+            # self.fs_out.W_gas = (self.W_map + self.fs_in.mass)/2
+            # self.fs_out.W_gas = self.fs_in.mass
 
         # v1.2 correction for bleed flows
         total_all_bleed_fractions = 0
@@ -144,9 +147,11 @@ class TCompressor(TTurboComponent):
                     PR=(self.fs_in.P+dP*bleed.dPfactor)/self.fs_in.P,
                     out=bleed.fs_in,
                     eta=self.Eta,
-                    W_out=bleed.bleedfraction*self.fs_in.W,
+                    # # fd_out is set according to W_map, so also scale the bleed flows to W_map (increases numerical stability)
+                    # W_out=bleed.bleedfraction*self.fs_in.W,
+                    W_out=bleed.bleedfraction*self.W_map,
                     Polytropic_Eta=self.Polytropic_DP_eta if Mode=='DP' else False,
-                    tmp=self.fs_tmp_compression,                    
+                    tmp=self.fs_tmp_compression,
                     wet_effectiveness=self.wet_compression_effectiveness,
                     wet_compression_n_steps=self.wet_compression_stepcount
                 )
