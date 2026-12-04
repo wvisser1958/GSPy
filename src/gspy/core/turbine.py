@@ -224,6 +224,7 @@ class TTurbine(TTurboComponent):
             # v1.2 recalculate self.Wcdes adding cooling flow
             # self.Wcdes = (self.Wdes + self.W_cl_eff) * fu.GetFlowCorrectionFactor(self.fs_in_des)
             self.Wcdes = (self.fs_in_des.W + self.W_cl_eff) * fu.GetFlowCorrectionFactor(self.fs_in_des)
+            self.Wc = self.Wcdes
 
             # 1.6
             # self.map.ReadMapAndSetScaling(self.Ncdes, self.Wcdes, self.PRdes, self.Etades)
