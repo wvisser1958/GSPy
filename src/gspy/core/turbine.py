@@ -110,16 +110,8 @@ class TTurbine(TTurboComponent):
                     # add fraction of flow to be included inlet mass flow conservation of mass error equation
                     self.W_cl_eff += cf.W_tur_eff_fraction * cf.fs_injected.W
 
-                    # add to main exit flow
+                    # add to main exit flow, keep P at Pout as the cooling flow extra expanssion work is added separately
                     Pout = self.fs_out.P
-                    # self.fs_out = self.fs_out + cf.fs_out
-                    # Because Cantera assumes you are physically combining two finite quantities of gas,
-                    # so it recomputes the real thermodynamic result, not a mathematical average.
-                    # That means:
-                    # If the two gases weren’t identical species distribution + identical temperature,
-                    # the post-mix EOS solution will slightly shift pressure — even if both started at “same P”.
-                    #  so we must preserve pressure strictly
-                    # self.fs_out.HP = self.fs_out.enthalpy_mass, Pout
                     self.fs_out.mix_from(self.fs_out, cf.fs_out, P_out=Pout)
 
                 # return total cooling effects on turbine performance: PW delta and Wc delta
