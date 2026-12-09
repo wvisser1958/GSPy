@@ -37,7 +37,7 @@ class TExhaustDiffuser(TGaspath):
         super().Run(Mode, PointTime)
         # add nozzle throat station
         if Mode == 'DP':
-            self.GasThroat = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass)
+            self.GasThroat = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
         else:
             self.GasThroat.TPY = self.gas_in.TPY
             self.GasThroat.mass = self.gas_in.mass

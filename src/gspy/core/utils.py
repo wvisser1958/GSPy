@@ -198,6 +198,37 @@ def robust_combustor_equilibrate(gas, max_iter=2000):
 
     raise RuntimeError(f"All HP equilibrium solvers failed. Last error: {last_err}")
 
+# 2.1 with Quantity objects and constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+#     then P out must is calculated proportionally to the mass flow of the two gases, and T out is calculated from the enthalpy of the two gases
+def mix_gas_flows(gas1, gas2, P_out=None):
+    m1 = gas1.mass
+    m2 = gas2.mass
+    m_out = m1 + m2
+
+    if m_out <= 0.0:
+        raise ValueError("Combined gas mass must be positive.")
+
+    if P_out is None:
+        P_out = (m1 * gas1.P + m2 * gas2.P) / m_out
+
+    Y_out = (m1 * gas1.Y + m2 * gas2.Y) / m_out
+
+    h_out = (
+        m1 * gas1.enthalpy_mass
+        + m2 * gas2.enthalpy_mass
+    ) / m_out
+
+    gas_out = ct.Quantity(
+        gas1.phase,
+        mass=m_out,
+        constant='HP'
+    )
+
+    gas_out.TPY = gas1.T, P_out, Y_out
+    gas_out.HP = h_out, P_out
+
+    return gas_out
+
 def stagnation_pressure_from_quantity(q, V):
     # Stagnation pressure p0 for a ct.Quantity state with speed V.
     # Uses h0 = h + V^2/2 and finds p0 so s(T0,p0,Y) = s(T,P,Y).

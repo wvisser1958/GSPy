@@ -30,7 +30,7 @@ class TAmbient(TComponent):
         # self.humidity_mode = None
         # self.humidity_value = None
 
-        self.Gas_Ambient = ct.Quantity(self.owner.gas)
+        self.Gas_Ambient = ct.Quantity(self.owner.gas, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default)
         self.owner.gaspath_conditions[self.station_nr] = self.Gas_Ambient
         self.SetConditions('DP', Altitude, Macha, dTs, Psa, Tsa, RH=None, H2O_mass_pct=None, H2O_vol_pct=None)
 
@@ -90,7 +90,7 @@ class TAmbient(TComponent):
         # for debug
         # for sp, y in zip(self.Gas_Ambient.phase.species_names, self.Gas_Ambient.phase.Y):
         #     if y > 1e-12:
-        #         print(f"{sp:8s} {y:.8f}")        
+        #         print(f"{sp:8s} {y:.8f}")
         # return
 
     def _set_gas_ambient_state(self):

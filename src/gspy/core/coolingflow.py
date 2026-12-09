@@ -42,8 +42,8 @@ class TCoolingFlow(TGaspath):
         if Mode == 'DP':
             self.fractiontaken = self.fractiontakendes
             # quantity of gas after injection
-            self.gas_injected = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass*self.fractiontaken)
-            self.gas_out = ct.Quantity(self.gas_injected.phase, mass = self.gas_injected.mass)
+            self.gas_injected = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass*self.fractiontaken, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+            self.gas_out = ct.Quantity(self.gas_injected.phase, mass = self.gas_injected.mass, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
         else:
             #  at this state, fraction taken still constant
             self.fractiontaken = self.fractiontakendes

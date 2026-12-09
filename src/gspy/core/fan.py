@@ -85,9 +85,9 @@ class TFan(TTurboComponent):
         if Mode == 'DP':
             self.BPR = self.BPRdes
             # create gas_out_duct ct.Quantity here
-            self.gas_out_duct = ct.Quantity(self.gas_in.phase, mass = 1)
+            self.gas_out_duct = ct.Quantity(self.gas_in.phase, mass = 1, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
             #  1.5
-            self.OD_crossFlow = ct.Quantity(self.gas_in.phase, mass = 1)
+            self.OD_crossFlow = ct.Quantity(self.gas_in.phase, mass = 1, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
         else:
             self.BPR = self.owner.states[self.istate_BPR] * self.BPRdes
             # 2.0.0.5
@@ -206,7 +206,9 @@ class TFan(TTurboComponent):
                 self.gas_out.mass = self.gas_out.mass - crossflow_to_add
                 self.OD_crossFlow.mass = crossflow_to_add
                 self.OD_crossFlow.HP = fu.scalar(self.gas_out.enthalpy_mass), self.gas_out.P
-                self.gas_out_duct = self.gas_out_duct + self.OD_crossFlow
+                # 2.1 now mix using mix_gas_flows (must because we are now using Quantities with constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+                #     then Pout must be calculated. In mix_gas_flows we determing it as the weighted average of the two flows
+                self.gas_out_duct = fu.mix_gas_flows(self.gas_out_duct, self.OD_crossFlow)
                 # 1.6.0.7 obsolete
                 # self.gas_out_duct.equilibrate("HP")
             else:
@@ -214,7 +216,10 @@ class TFan(TTurboComponent):
                 self.gas_out_duct.mass = self.gas_out_duct.mass + crossflow_to_add
                 self.OD_crossFlow.mass = - crossflow_to_add
                 self.OD_crossFlow.HP = fu.scalar(self.gas_out_duct.enthalpy_mass), self.gas_out_duct.P
-                self.gas_out = self.gas_out + self.OD_crossFlow
+                # 2.1 now mix using mix_gas_flows (must because we are now using Quantities with constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+                #     then Pout must be calculated. In mix_gas_flows we determing it as the weighted average of the two flows
+                # self.gas_out = self.gas_out + self.OD_crossFlow
+                self.gas_out = fu.mix_gas_flows(self.gas_out, self.OD_crossFlow)
                 # 1.6.0.7 obsolete
                 # self.gas_out.equilibrate("HP")
 

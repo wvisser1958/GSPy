@@ -23,7 +23,7 @@ import gspy.core.utils as fu
 
 class TCombustor(TGaspath):
     def __init__(self, owner, name, MapFileName, ControlComponent, station_in, station_out, Wfdes, Texitdes, PRdes, Etades,
-                 Tfueldes, LHVdes, HCratiodes, OCratiodes, FuelCompositiondes, A, 
+                 Tfueldes, LHVdes, HCratiodes, OCratiodes, FuelCompositiondes, A,
                  *,
                  gas_out_output_species = None
                  ):
@@ -247,15 +247,15 @@ class TCombustor(TGaspath):
             # self.gas_in.TPY = self.gas_in.T, self.gas_in.P, c.s_air_composition_mass
             # for sp, y in zip(self.gas_in.phase.species_names, self.gas_in.phase.Y):
             #     if y > 1e-12:
-            #         print(f"{sp:8s} {y:.8f}")    
+            #         print(f"{sp:8s} {y:.8f}")
 
             if (self.FuelComposition == '') or (self.FuelComposition == None):  # fuel specification based on LHV, HC and OC mole ratio
                 # combustion product mass fractions, assuming complete combustion and air/fuel equivalence ratio >= 1
 
-                #  2.0.0.1 bug fix: must use the actual gas composition of the incoming gas, not just assume dry air, 
-                # because the gas composition may change during the OD simulation, e.g. due to changes in inlet 
+                #  2.0.0.1 bug fix: must use the actual gas composition of the incoming gas, not just assume dry air,
+                # because the gas composition may change during the OD simulation, e.g. due to changes in inlet
                 # conditions or due to mixing with fuel with specified composition
-                # 
+                #
                 # O2_exit_mass = w_air * c.air_O2_fraction_mass + self.Wf/CHyOzMoleMass * (self.OCratio/2 - 1 - self.HCratio/4) * self.O2_molar_mass
                 # CO2_exit_mass = self.CO2_molar_mass * self.Wf/CHyOzMoleMass + w_air*c.air_CO2_fraction_mass
                 # H2O_exit_mass = self.H2O_molar_mass * self.Wf/CHyOzMoleMass * self.HCratio/2
@@ -316,13 +316,13 @@ class TCombustor(TGaspath):
                 # print(type(product_composition_mass))
                 # print(product_composition_mass)
 
-                # use self.gas_out to get h_gas_in_ref before combustion (thanks Joao Cardoso Lopes!)                
-                # so we can leave self.gas_in unchanged with the actual inlet composition, 
-                # and use self.gas_out to get the reference enthalpy of the inlet gas composition 
+                # use self.gas_out to get h_gas_in_ref before combustion (thanks Joao Cardoso Lopes!)
+                # so we can leave self.gas_in unchanged with the actual inlet composition,
+                # and use self.gas_out to get the reference enthalpy of the inlet gas composition
                 # at Tref and Pref, which is needed for the LHV-based calculation of the final enthalpy of the products after combustion
                 self.gas_out.TPY = c.T_standard_ref, c.P_standard_ref, self.gas_in.Y
                 h_gas_in_ref = self.gas_out.enthalpy_mass
-                
+
                 # now redefine gas_out for enthalpy of combustion products mixture at Pref and Tref of
                 self.gas_out.TPY = c.T_standard_ref, c.P_standard_ref, product_composition_mass
                 h_prod_ref = self.gas_out.enthalpy_mass # get H in J/kg
@@ -347,7 +347,7 @@ class TCombustor(TGaspath):
                 # if Mode == 'DP':
                 if self.fuel == None:
                     # create separate fuel quantity for mixing with gas_in
-                    self.fuel = ct.Quantity(self.owner.gas)
+                    self.fuel = ct.Quantity(self.owner.gas, constant='HP')
                 self.fuel.mass = self.Wf
                 if self.Tfuel == None:      # assume Tfuel equal to T of air in
                     Tfuelin = self.gas_in.T

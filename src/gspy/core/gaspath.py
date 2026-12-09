@@ -44,11 +44,11 @@ class TGaspath(TComponent):
 
     def Run(self, Mode, PointTime):
         self.gas_in = self.owner.gaspath_conditions[self.station_in]
-        
+
         if Mode == 'DP':
             # create gas_inDes, gas_out cantera Quantity (gas_in already created)
-            self.gas_inDes = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass)
-            self.gas_out = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass)
+            self.gas_inDes = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+            self.gas_out = ct.Quantity(self.gas_in.phase, mass = self.gas_in.mass, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
             self.Wdes = fu.scalar(self.gas_inDes.mass)
             self.Wcdes = self.Wdes * fu.GetFlowCorrectionFactor(self.gas_inDes)
             self.W = self.Wdes
@@ -124,11 +124,8 @@ class TGaspath(TComponent):
         Y = gas.Y
         for sp, i in zip(self.gas_out_output_species,
                         self.gas_out_output_species_indices):
-            out[f"Y{s_out}_{sp}"] = Y[i]            
+            out[f"Y{s_out}_{sp}"] = Y[i]
 
         # out.update(self._get_species_outputs(self.gas_in, s_in, basis="mass"))
 
         return out
-
-
-

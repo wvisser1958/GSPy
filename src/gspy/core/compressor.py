@@ -27,7 +27,7 @@ class TCompressor(TTurboComponent):
                  Ndes, Etades,
                  Ncmapdes, Betamapdes, PRdes,
                  SpeedOption,
-                 Bleeds, 
+                 Bleeds,
                  *,
                  gas_out_output_species = None
                  ):
@@ -95,7 +95,7 @@ class TCompressor(TTurboComponent):
                 # dHW = dHW + (1 - bleed.dPfactor) * dH * Wbleed
                 if bleed.gas_in == None:
                     #  define bleed inflow gas_in conditions
-                    bleed.gas_in = ct.Quantity(self.gas_in.phase, Wbleed)
+                    bleed.gas_in = ct.Quantity(self.gas_in.phase, Wbleed, constant='HP')  # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default)
                 else:
                     bleed.gas_in.TPY = self.gas_in.T, self.gas_in.P, self.gas_in.Y
                     bleed.gas_in.mass = Wbleed
