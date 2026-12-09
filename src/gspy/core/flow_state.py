@@ -68,7 +68,9 @@ class TFlowState:
         self.enable_liquid_water = enable_liquid_water
         self.debug_flash = debug_flash
 
-        self.gas_q = ct.Quantity(gas, mass=gas_mass)
+        # 2.1 for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default)
+        # self.gas_q = ct.Quantity(gas, mass=gas_mass)
+        self.gas_q = ct.Quantity(gas, mass=gas_mass, constant='HP')
 
         # faster 2.11
         #        self.i_H2O = i_H2O
@@ -1301,7 +1303,9 @@ class TFlowState:
 
         phase = self.gas_q.phase
         phase.equilibrate(equil_mode)
-        self.gas_q = ct.Quantity(phase, mass=self.W_gas)
+        #  2.1
+        # self.gas_q = ct.Quantity(phase, mass=self.W_gas)
+        self.gas_q = ct.Quantity(phase, mass=self.W_gas, constant='HP')
 
         liq_old = self.m_liq
         self.m_dry = self.W_gas * (1.0 - self._gas_h2o_mass_fraction())
@@ -1322,7 +1326,7 @@ class TFlowState:
             raise ValueError("prod_gas must use same species set/order as self.gas")
 
         liq_old = self.m_liq + prod_liq
-        q_prod = ct.Quantity(prod_gas, mass=prod_gas_mass)
+        q_prod = ct.Quantity(prod_gas, mass=prod_gas_mass, constant='HP')
         self.gas_q += q_prod
 
         self.m_dry = self.W_gas * (1.0 - self._gas_h2o_mass_fraction())
@@ -1345,13 +1349,13 @@ class TFlowState:
 
         fuel_gas = ct.Solution(self.mechanism)
         fuel_gas.TPX = self.T, self.P, fuel_X
-        fuel_q = ct.Quantity(fuel_gas, mass=fuel_mass)
+        fuel_q = ct.Quantity(fuel_gas, mass=fuel_mass, constant='HP')
 
         self.gas_q += fuel_q
 
         phase = self.gas_q.phase
         phase.equilibrate(equil_mode)
-        self.gas_q = ct.Quantity(phase, mass=self.W_gas)
+        self.gas_q = ct.Quantity(phase, mass=self.W_gas, constant='HP')
 
         self.m_dry = self.W_gas * (1.0 - self._gas_h2o_mass_fraction())
         self.m_total_water = self.m_vap + liq_old
