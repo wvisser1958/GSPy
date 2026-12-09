@@ -357,7 +357,8 @@ class TCombustor(TGaspath):
                 #  the fuel pressure will increase the combustor pressure again with the TPY assignment
                 # self.fuel.TPY = Tfuelin, self.gas_in.P, self.FuelComposition
                 self.fuel.TPY = Tfuelin, Pin, self.FuelComposition
-                # fuel.TPY = self.gas_in.T, self.gas_in.P, self.FuelComposition
+                # 2.1 now both gas_in and fuel have constant='HP', so we can add them to get the mixed stream
+                #     but P of both gas_in and fuel must be the same, otherwise the addition will fail (Cantera requirement)
                 self.gas_out = self.gas_in + self.fuel
 
                 # 1.3
