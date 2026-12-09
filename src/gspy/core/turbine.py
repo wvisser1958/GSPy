@@ -29,7 +29,7 @@ class TTurbine(TTurboComponent):
                  CoolingFlows,
                  #  2.0.0.2
                  *,
-                 gas_out_output_species = None                                  
+                 gas_out_output_species = None
                  ):
         super().__init__(owner, name, MapFileName_or_dict, ControlComponent, station_in, station_out, shaft_id, Ndes, Etades, Ncmapdes, Betamapdes,
                          gas_out_output_species = gas_out_output_species)
@@ -100,14 +100,22 @@ class TTurbine(TTurboComponent):
 
                 # add to main exit flow
                 Pout = self.gas_out.P
-                self.gas_out = self.gas_out + cf.gas_out
-                # Because Cantera assumes you are physically combining two finite quantities of gas,
-                # so it recomputes the real thermodynamic result, not a mathematical average.
-                # That means:
-                # If the two gases weren’t identical species distribution + identical temperature,
-                # the post-mix EOS solution will slightly shift pressure — even if both started at “same P”.
-                #  so we must preserve pressure strictly
-                self.gas_out.HP = self.gas_out.enthalpy_mass, Pout
+
+                # 2.1 now mix using mix_gas_flows (must because we are now using Quantities with constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
+                #     we take Pout from main gas_out, because we want to preserve the main gas_out pressure
+                #     because the extra expansion from the cooling flow is already included in self.DHW_cl_exp, so we do not want to change the main gas_out pressure
+                # self.gas_out = self.gas_out + cf.gas_out
+                self.gas_out = fu.mix_gas_flows(self.gas_out, cf.gas_out, self.gas_out.P)
+
+                # old code:
+                # # Because Cantera assumes you are physically combining two finite quantities of gas,
+                # # so it recomputes the real thermodynamic result, not a mathematical average.
+                # # That means:
+                # # If the two gases weren’t identical species distribution + identical temperature,
+                # # the post-mix EOS solution will slightly shift pressure — even if both started at “same P”.
+                # #  so we must preserve pressure strictly
+                # self.gas_out.HP = self.gas_out.enthalpy_mass, Pout
+
             # return total cooling effects on turbine performance: PW delta and Wc delta
             return self.DHW_cl_exp - self.DHW_cl_pump, self.W_cl_eff
 
