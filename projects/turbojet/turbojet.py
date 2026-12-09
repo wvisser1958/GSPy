@@ -118,14 +118,14 @@ def main():
         #                   'NC12H26:1' (dodecane),
         #                   'CH4:9, N2:1' (mixture of CH4 and N2 in ratio 9:1 by mass)
         #                   or 'CH4:5, C2H6:1' for example, and fuel temperature
-        # 43031,               # LHV, required if Fuelcomposition is None
-        # 1.9167,              # HCratio
-        # 0,                   # OCratio
-        # None,                # Fuelcomposition  alternative: take 'NC12H26:1' for a jet fuel surrogate for example
-        None,
-        None,
-        None,
-        'NC12H26:1',
+        43031,               # LHV, required if Fuelcomposition is None
+        1.9167,              # HCratio
+        0,                   # OCratio
+        None,                # Fuelcomposition  alternative: take 'NC12H26:1' for a jet fuel surrogate for example
+        # None,
+        # None,
+        # None,
+        # 'NC12H26:1',
         None,                # Cross flow area to calculate fundamental pressue loss
         gas_out_output_species = ["CO2", "H2O", "O2"] )
         # wxample with Texit as input:
