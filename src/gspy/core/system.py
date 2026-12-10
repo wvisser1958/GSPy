@@ -616,7 +616,7 @@ class TSystemModel:
 
         try:
             # start with all states 1 and errors 0
-            self.print_states_and_errors()
+            self.vprint_states_and_errors_check()
             if reinit_states_and_errors:
                 self.reinit_states_and_errors()
             maxiter=100
@@ -785,10 +785,39 @@ class TSystemModel:
         # 2.1 keep track of last point_time value
         self.point_time = point_time
 
-    def print_states_and_errors(self):
+    def vprint_states_and_errors_check(self):
         self.vprint(f"Nr. of state variables: {len(self.states)}\nNr. of error equations: {len(self.errors)}")
         if len(self.states) != len(self.errors):
             raise ValueError("number of error equations must equal number of state variables")
+
+    def list_states_and_errors(self):
+        """Return Markdown tables with aligned columns for console output."""
+
+        def format_table(title, names):
+            index_width = max(5, len(str(len(names) - 1)))
+            name_width = max(4, *(len(str(name)) for name in names))
+
+            title = self.model_name.upper() + " " + title
+
+            lines = [
+                f"### {title}",
+                # "",
+                f"| {'Index':>{index_width}} | {'Name':<{name_width}} |",
+                f"|:{'-' * (index_width + 1)}|{'-' * (name_width + 2)}|",
+            ]
+
+            for i, name in enumerate(names):
+                name = str(name).replace("|", r"\|")
+                lines.append(
+                    f"| {i:>{index_width}} | {name:<{name_width}} |"
+                )
+
+            return "\n".join(lines)
+
+        states_table = format_table("States", self.state_names)
+        errors_table = format_table("Errors", self.error_names)
+
+        return states_table + "\n\n" + errors_table
 
     def prepare_output_table(self):
         #  collect output_rows in dataframe, for processing in OutputToCSV, Plot_X_nY_graph, PlotMaps etc.
