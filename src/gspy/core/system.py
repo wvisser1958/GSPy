@@ -791,25 +791,45 @@ class TSystemModel:
             raise ValueError("number of error equations must equal number of state variables")
 
     def list_states_and_errors(self):
-        """Return Markdown tables with aligned columns for console output."""
+        """Return aligned Markdown tables of system states and errors."""
 
         def format_table(title, names):
+            # Split at the first underscore only
+            entries = [
+                str(name).split("_", 1) if "_" in str(name)
+                else [str(name), ""]
+                for name in names
+            ]
+
+            # Escape Markdown table delimiters
+            entries = [
+                (component.replace("|", r"\|"),
+                detail.replace("|", r"\|"))
+                for component, detail in entries
+            ]
+
+            # Determine column widths
             index_width = max(5, len(str(len(names) - 1)))
-            name_width = max(4, *(len(str(name)) for name in names))
+            component_width = max(9, *(len(c) for c, _ in entries))
+            name_width = max(4, *(len(n) for _, n in entries))
 
             title = self.model_name.upper() + " " + title
 
             lines = [
                 f"### {title}",
-                # "",
-                f"| {'Index':>{index_width}} | {'Name':<{name_width}} |",
-                f"|:{'-' * (index_width + 1)}|{'-' * (name_width + 2)}|",
+                f"| {'Index':>{index_width}} | "
+                f"{'Component':<{component_width}} | "
+                f"{'Name':<{name_width}} |",
+                f"|:{'-' * (index_width + 1)}|"
+                f"{'-' * (component_width + 2)}|"
+                f"{'-' * (name_width + 2)}|",
             ]
 
-            for i, name in enumerate(names):
-                name = str(name).replace("|", r"\|")
+            for i, (component, name) in enumerate(entries):
                 lines.append(
-                    f"| {i:>{index_width}} | {name:<{name_width}} |"
+                    f"| {i:>{index_width}} | "
+                    f"{component:<{component_width}} | "
+                    f"{name:<{name_width}} |"
                 )
 
             return "\n".join(lines)
