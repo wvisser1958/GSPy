@@ -502,14 +502,10 @@ class TCombustor(TGaspath):
                     self.fuel.enable_liquid_water = False  # no 2 phase water flow with fuel at this stage
                 self.fuel.W = self.Wf
 
-                # v1.2 set P fuel to Pout, otherwise (using gas_in.P, which is before the pressure loss)
-                #  the fuel pressure will increase the combustor pressure again with the TPY assignment
-                # self.fuel.TPY = Tfuelin, self.gas_in.P, self.FuelComposition
-                self.fuel.TPY = 288.15, Pin, self.FuelComposition
+                # set fuel composition and temperature for mixing with gas_in, using Tfuelin (which is either Tfuel or T of gas_in if Tfuel is None)
                 self.fuel.TPY = self.Tfuelin, Pin, self.FuelComposition
-                # fuel.TPY = self.gas_in.T, self.gas_in.P, self.FuelComposition
-                # self.fs_out = self.fs_in_q + self.fuel
-                self.fs_out = self.fs_out.mix_from(self.fs_in, self.fuel, P_out=self.fs_out.P, enable_liquid_water = False)
+                # mix fuel with fs_in to get fs_out, using P_out and disable liquid water in the mixed stream to avoid convergence issues
+                self.fs_out.mix_from(self.fs_in, self.fuel, P_out=self.fs_out.P, enable_liquid_water = False)
 
                 # 1.3
                 if self.Etades < 1.000:
