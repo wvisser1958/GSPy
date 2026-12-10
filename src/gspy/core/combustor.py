@@ -445,7 +445,7 @@ class TCombustor(TGaspath):
 
                 # self.fs_out.TPY = c.T_standard_ref, c.P_standard_ref, self.fs_in.gas_q.Y
                 if self.scratch_quantity is None:
-                    self.scratch_quantity = ct.Quantity(self.system.gas)
+                    self.scratch_quantity = ct.Quantity(self.system.gas, constant='HP')
                 self.scratch_quantity.TPY = c.T_standard_ref, c.P_standard_ref, self.fs_in_q.gas_q.Y
                 h_gas_in_ref = self.scratch_quantity.enthalpy_mass
 

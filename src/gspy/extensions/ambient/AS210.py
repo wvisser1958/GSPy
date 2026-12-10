@@ -636,7 +636,7 @@ def _isa_temp(alt_m: float) -> float:
         except Exception:
             # Any unexpected aerocalc failure -> try our fallback (best-effort)
             pass
-        
+
     # Fallback to piecewise ISA up to 32 km (sufficient for this use)
     # Layers: 0–11 km (L=-6.5 K/km); 11–20 km (isothermal 216.65 K); 20–32 km (+1.0 K/km)
     h = float(alt_m)
@@ -822,7 +822,7 @@ class Ambient_AS210:
       1/5/10/20PCTHOT/-COLD). Standard atmosphere pressure is always used for Ps vs pressure altitude.
     - Humidity handled by switchHum: 'RH' (use humRel_in), 'SH' (use humSp_in), '-' (dry).
     - Flight condition selection via switchMode
-    
+
     The AS210 switchMode is interpreted as three 2-character selectors:
       - chars 1-2: pressure/altitude input ('AL' or 'PS')
       - chars 3-4: temperature input ('DT', 'TS', 'TT')
@@ -1616,7 +1616,7 @@ if TComponent is not None:
             # --------------------------------------------------------------
             if ct is not None and self.system is not None:
                 gas =self.system.gas
-                self.Gas_Ambient = ct.Quantity(gas)
+                self.Gas_Ambient = ct.Quantity(gas, constant='HP')
                 self.system.gaspath_conditions[self.station_nr] = self.Gas_Ambient
 
                 dry_comp = str(c.s_air_composition_mass).strip()
@@ -1732,7 +1732,7 @@ if TComponent is not None:
                 out[f"{key_prefix}_{species}_{station}"] = float(value)
 
             return out
-        
+
         def get_outputs(self):
             s = self.station_nr
             active_inputs = self._active_input_values()
