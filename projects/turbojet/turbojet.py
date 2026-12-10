@@ -117,13 +117,13 @@ def main():
                             #                   'NC12H26:1' (dodecane),
                             #                   'CH4:9, N2:1' (mixture of CH4 and N2 in ratio 9:1 by mass)
                             #                   or 'CH4:5, C2H6:1' for example, and fuel temperature
-                            LHVdes=43031,               # LHV [kJ/kg] at T_standard_ref = 298.15 # (25°C), required if Fuelcomposition is None
                             Cp_fuel_des=2093,           # optional specific heat of the fuel for LVH, H/C and O/C ratio specification, in J/kg-K
+
+                            LHVdes=43031,               # LHV [kJ/kg] at T_standard_ref = 298.15 # (25°C), required if Fuelcomposition is None
                             HCratiodes=1.9167,          # HCratio
                             OCratiodes=0,               # OCratio
-
-                            # Cp_fuel_des=2093,           # optional specific heat of the fuel for LVH, H/C and O/C ratio specification, in J/kg-K
-                            # FuelCompositiondes='CH4:9, N2:1',    # Fuelcomposition  alternative: take 'NC12H26:1' for a jet fuel surrogate for example
+                            # # FuelCompositiondes='CH4:9, N2:1',    # Fuelcomposition  alternative: take 'NC12H26:1' for a jet fuel surrogate for example
+                            # FuelCompositiondes='NC12H26:1', # dodecane, a jet fuel surrogate
 
                             A=None                      # Cross flow area to calculate fundamental pressue loss
                             )

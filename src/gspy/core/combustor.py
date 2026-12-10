@@ -463,7 +463,7 @@ class TCombustor(TGaspath):
 
                 # redefine gas_out for enthalpy of combustion products mixture at Pref and Tref of
                 # assume all gas phase
-                self.fs_out.gas_q.TPY = c.T_standard_ref, c.P_standard_ref, Yprod
+                self.fs_out.TPY = c.T_standard_ref, c.P_standard_ref, Yprod
                 # make sure fuel mass flow added to the inlet gas flow (before working on total H !):
                 # self.fs_out.W_gas = self.fs_in.mass + self.Wf
                 self.fs_out.W = w_gas_in + self.Wf
@@ -491,54 +491,56 @@ class TCombustor(TGaspath):
                 if self.system.high_gas_fidelity or (Mode == 'DP'):
                     self.fs_out.equilibrate_combustor_mixture()
 
-            else:                  # fuel specification based on FuelComposition and Tfuel
-                #  1.4 test if fuel exists (DP may be virtual flow, and OD composition specified, so....)
-                # if Mode == 'DP':
+            else:  # Fuel specification based on FuelComposition and Tfuel
+
                 if self.fuel is None:
-                    # create separate fuel TFlowState for mixing with gas_in
-                    self.fuel = TFlowState.create_empty(self.system.gas,
-                                                        station_nr=self.station_in,
-                                                        enable_liquid_water = False)
-                    self.fuel.enable_liquid_water = False  # no 2 phase water flow with fuel at this stage
+                    self.fuel = TFlowState.create_empty(
+                        self.system.gas,
+                        station_nr=self.station_in,
+                        enable_liquid_water=False,
+                    )
+
                 self.fuel.W = self.Wf
 
-                # set fuel composition and temperature for mixing with gas_in, using Tfuelin (which is either Tfuel or T of gas_in if Tfuel is None)
+                # Set fuel state.
                 self.fuel.TPY = self.Tfuelin, Pin, self.FuelComposition
-                # mix fuel with fs_in to get fs_out, using P_out and disable liquid water in the mixed stream to avoid convergence issues
-                self.fs_out.mix_from(self.fs_in, self.fuel, P_out=self.fs_out.P, enable_liquid_water = False)
 
-                # 1.3
-                if self.Etades < 1.000:
-                    # calculate enthalpy loss
-                    # 1) Enthalpy of mixed, *unreacted* stream
-                    h_in = self.fs_out.enthalpy_mass
-                    # Save mixed, unreacted state
-                    gas_out_phase_saved = self.fs_out.phase.state               # stores T, P, composition, etc.
+                # Adiabatic fuel-air mixing, including evaporation
+                # of any liquid water.
+                self.fs_out.mix_from(
+                    self.fs_in,
+                    self.fuel,
+                    P_out=Pin,
+                    enable_liquid_water=False,
+                )
 
-                    # 3) Target enthalpy that includes heat loss via Etades
-                    # self.gas_out.equilibrate("TP")                   # equilibrium at fixed T (mix temp) & P
-                    self.fs_out.equilibrate_combustor_mixture()
+                # Enthalpy of the mixed, unreacted stream.
+                H_target = self.fs_out.H_total
 
-                    dh_rxn_T = self.fs_out.enthalpy_mass - h_in     # this reflects reaction enthalpy at the mix T
+                if self.Etades < 1.0:
 
-                    # Apply efficiency (heat loss): scale the enthalpy release
-                    h_target = h_in + (1-self.Etades) * dh_rxn_T
+                    # Save unreacted gas state.
+                    TPY_saved = self.fs_out.TPY
 
-                    # Restore original mixed state
-                    self.fs_out.phase.state = gas_out_phase_saved
+                    # Calculate reaction enthalpy at constant T and P.
+                    H_in = self.fs_out.gas_q.enthalpy
+                    self.fs_out.equilibrate_quantity(constraint='TP')
+                    dH_rxn_T = self.fs_out.gas_q.enthalpy - H_in
 
-                    # 4) Set target (H,P) and equilibrate to get final state with losses
-                    self.fs_out.HP = h_target, Pin
-                else:
-                    # v1.2 reimpose pressure Pout to gas_out
-                    self.fs_out.equilibrate_combustor_mixture()
-                    self.fs_out.HP = self.fs_out.H_total, Pin
+                    # Account for combustion efficiency as heat loss.
+                    H_target += (1.0 - self.Etades) * dH_rxn_T
 
-                # 2.0
-                # self.gas_out.equilibrate("HP")
-                # fu.robust_combustor_equilibrate(self.fs_out)
-                # self.fs_out.robust_equilibrate(self.fs_out.gas_q.gas)
-                self.fs_out.equilibrate_quantity()
+                    # Restore unreacted gas state.
+                    self.fs_out.TPY = TPY_saved
+
+                # Establish target enthalpy and pressure.
+                self.fs_out.HP = H_target, Pin
+
+                # Calculate final chemical equilibrium and update
+                # TFlowState water bookkeeping.
+                self.fs_out.equilibrate_combustor_mixture(
+                    constraint='HP'
+                )
 
             # pressure loss
             if (self.A is None) or (self.A ==0):

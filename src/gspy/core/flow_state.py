@@ -191,7 +191,8 @@ class TFlowState:
 
     @W.setter
     def W(self, value):
-        # this will set W_gas and m_liq, but not m_total_water, which is set in the W_gas setter
+        # Set total mass flow while retaining the existing liquid mass.
+        # The W_gas setter updates dry gas and total water mass flows.
         self.W_gas = float(value) - self.m_liq
 
     @property
@@ -199,11 +200,23 @@ class TFlowState:
         return self.W_gas * fu.GetFlowCorrectionFactor(self)
 
     @property
+    # correction dd 10-12-2026
+    # def m_vap(self):
+    #     mv = self.W_gas * self._gas_h2o_mass_fraction()
+    #     if self.m_total_water - mv <= self.LIQ_ABS_TOL:
+    #         return self.m_total_water
+    #     return mv
     def m_vap(self):
         mv = self.W_gas * self._gas_h2o_mass_fraction()
-        if self.m_total_water - mv <= self.LIQ_ABS_TOL:
+
+        if not self._use_liquid_model():
+            return mv
+
+        if abs(self.m_total_water - mv) <= self.LIQ_ABS_TOL:
             return self.m_total_water
+
         return mv
+
 
     @property
     # m_liq error at RH=100 problem fix:
@@ -814,6 +827,30 @@ class TFlowState:
     def TPY(self):
         raise AttributeError("TPY is write-only")
 
+    # correction dd 10-12-2026
+    # @TPY.setter
+    # def TPY(self, args):
+    #     T, P, Y = args
+
+    #     # Fast path: no liquid model active
+    #     if not self._use_liquid_model():
+    #         self.gas_q.TPY = T, P, Y
+
+    #         self.m_dry = self.W_gas * (1.0 - self._gas_h2o_mass_fraction())
+    #         self.m_total_water = self.m_vap
+
+    #         self._set_static_equal_total()
+    #         return
+
+    #     # Full liquid model
+    #     self._set_state_with_composition(
+    #         basis="Y",
+    #         T=T,
+    #         P=P,
+    #         comp=Y,
+    #         repartition=True,
+    #     )
+
     @TPY.setter
     def TPY(self, args):
         T, P, Y = args
@@ -822,8 +859,10 @@ class TFlowState:
         if not self._use_liquid_model():
             self.gas_q.TPY = T, P, Y
 
-            self.m_dry = self.W_gas * (1.0 - self._gas_h2o_mass_fraction())
-            self.m_total_water = self.m_vap
+            vapor_mass = self.W_gas * self._gas_h2o_mass_fraction()
+
+            self.m_dry = self.W_gas - vapor_mass
+            self.m_total_water = vapor_mass
 
             self._set_static_equal_total()
             return
@@ -3361,23 +3400,22 @@ class TFlowState:
     # combustor mixture equilibration
     # ------------------------------------------------------------------
 
-    def equilibrate_quantity(self) -> None:
-        # Equilibrate the combustor mixture at constant enthalpy and pressure.
-        # The underlying Cantera Solution is equilibrated first. Since changes
-        # made directly to gas_q.phase are not automatically reflected in the
-        # Quantity state, the equilibrated T, P, and Y are explicitly copied
-        # back into gas_q
-
-        gas_q = self.gas_q
-        phase = gas_q.phase
-
-        phase.equilibrate("HP", solver="auto", max_iter=2000)
-
-        gas_q.TPY = phase.T, phase.P, phase.Y
+    def equilibrate_quantity(self, constraint: str = "HP") -> None:
+        """
+        Equilibrate the gas quantity using the specified
+        thermodynamic constraint (HP, TP, SP, etc.).
+        """
+        self.gas_q.equilibrate(
+            constraint,
+            solver="auto",
+            max_iter=2000,
+        )
 
     def equilibrate_combustor_mixture(
         self,
         collapse_liquid: bool = True,
+        *,
+        constraint: str = "HP",
     ) -> None:
         """
             Parameters
@@ -3394,7 +3432,7 @@ class TFlowState:
 
         liq_old = self.m_liq
 
-        self.equilibrate_quantity()
+        self.equilibrate_quantity(constraint)
 
         m_gas = self.gas_q.mass
         y_h2o = self.gas_q.Y[self.i_H2O]
