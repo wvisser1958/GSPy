@@ -200,7 +200,7 @@ def robust_combustor_equilibrate(gas, max_iter=2000):
 
 # 2.1 with Quantity objects and constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
 #     then P out must is calculated proportionally to the mass flow of the two gases, and T out is calculated from the enthalpy of the two gases
-def mix_gas_flows(gas1, gas2, P_out=None):
+def mix_gas_flows(gas1, gas2, P_out=None, *, gas_out=None):
     m1 = gas1.mass
     m2 = gas2.mass
     m_out = m1 + m2
@@ -218,13 +218,16 @@ def mix_gas_flows(gas1, gas2, P_out=None):
         + m2 * gas2.enthalpy_mass
     ) / m_out
 
-    gas_out = ct.Quantity(
-        gas1.phase,
-        mass=m_out,
-        constant='HP'
-    )
+    T_guess = gas1.T
 
-    gas_out.TPY = gas1.T, P_out, Y_out
+    if gas_out is None:
+        gas_out = ct.Quantity(
+            gas1.phase,
+            constant='HP'
+        )
+
+    gas_out.TPY = T_guess, P_out, Y_out
+    gas_out.mass = m_out
     gas_out.HP = h_out, P_out
 
     return gas_out

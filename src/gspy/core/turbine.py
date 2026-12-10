@@ -105,7 +105,7 @@ class TTurbine(TTurboComponent):
                 #     we take Pout from main gas_out, because we want to preserve the main gas_out pressure
                 #     because the extra expansion from the cooling flow is already included in self.DHW_cl_exp, so we do not want to change the main gas_out pressure
                 # self.gas_out = self.gas_out + cf.gas_out
-                self.gas_out = fu.mix_gas_flows(self.gas_out, cf.gas_out, self.gas_out.P)
+                fu.mix_gas_flows(self.gas_out, cf.gas_out, self.gas_out.P, gas_out = self.gas_out)
 
                 # old code:
                 # # Because Cantera assumes you are physically combining two finite quantities of gas,

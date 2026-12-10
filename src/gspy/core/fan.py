@@ -208,7 +208,7 @@ class TFan(TTurboComponent):
                 self.OD_crossFlow.HP = fu.scalar(self.gas_out.enthalpy_mass), self.gas_out.P
                 # 2.1 now mix using mix_gas_flows (must because we are now using Quantities with constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
                 #     then Pout must be calculated. In mix_gas_flows we determing it as the weighted average of the two flows
-                self.gas_out_duct = fu.mix_gas_flows(self.gas_out_duct, self.OD_crossFlow)
+                fu.mix_gas_flows(self.gas_out_duct, self.OD_crossFlow, gas_out = self.gas_out_duct)
                 # 1.6.0.7 obsolete
                 # self.gas_out_duct.equilibrate("HP")
             else:
@@ -219,7 +219,7 @@ class TFan(TTurboComponent):
                 # 2.1 now mix using mix_gas_flows (must because we are now using Quantities with constant='HP' for mixing gases (fan, cooling flows, combustor with fuel spec, mixer etc) quantity constant must be 'HP' (not 'UV' whci is default    )
                 #     then Pout must be calculated. In mix_gas_flows we determing it as the weighted average of the two flows
                 # self.gas_out = self.gas_out + self.OD_crossFlow
-                self.gas_out = fu.mix_gas_flows(self.gas_out, self.OD_crossFlow)
+                fu.mix_gas_flows(self.gas_out, self.OD_crossFlow, gas_out = self.gas_out)
                 # 1.6.0.7 obsolete
                 # self.gas_out.equilibrate("HP")
 
