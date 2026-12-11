@@ -187,8 +187,6 @@ class TSystemModel:
         self.input_points = np.array([], dtype=float)
         # self.points_output_interval = 1
 
-        # self.states = np.array([], dtype=float)
-        # self.errors = np.array([], dtype=float)
         self.reset_states_and_errors()
 
         # system performance, in this case a gs turbine
@@ -304,8 +302,8 @@ class TSystemModel:
         self.states = np.array([], dtype=float)
         self.errors = np.array([], dtype=float)
 
-        self.state_metadata = []
-        self.error_metadata = []
+        self.states_metadata = []
+        self.errors_metadata = []
 
         for shaft in self.shaft_list:
             shaft.istate = None
@@ -313,7 +311,7 @@ class TSystemModel:
     def add_state(self, owner, description, initial_value):
         self.states = np.append(self.states, initial_value)
 
-        self.state_metadata.append({
+        self.states_metadata.append({
             "owner": owner,
             "descr": description,
             "initial_value": initial_value
@@ -324,7 +322,7 @@ class TSystemModel:
     def add_error(self, owner, description, initial_value):
         self.errors = np.append(self.errors, initial_value)
 
-        self.error_metadata.append({
+        self.errors_metadata.append({
             "owner": owner,
             "descr": description
         })
@@ -333,19 +331,19 @@ class TSystemModel:
 
     def reinit_states_and_errors(self):
         self.states[:] = [
-            info["initial_value"] for info in self.state_metadata
+            info["initial_value"] for info in self.states_metadata
         ]
         self.errors[:] = 0.0
 
     def get_state_info(self, i):
         return {
-            **self.state_metadata[i],
+            **self.states_metadata[i],
             "value": self.states[i]
         }
 
     def get_error_info(self, i):
         return {
-            **self.error_metadata[i],
+            **self.errors_metadata[i],
             "value": self.errors[i]
         }
 
@@ -354,7 +352,7 @@ class TSystemModel:
         return [
             f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
             for info, value in zip(
-                self.state_metadata, self.states, strict=True
+                self.states_metadata, self.states, strict=True
             )
         ]
 
@@ -363,7 +361,7 @@ class TSystemModel:
         return [
             f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
             for info, value in zip(
-                self.error_metadata, self.errors, strict=True
+                self.errors_metadata, self.errors, strict=True
             )
         ]
 
@@ -424,41 +422,29 @@ class TSystemModel:
 
         return states_table + "\n\n" + errors_table
 
-    # use debug_states property to get states as dictionaries for easier inspection in the Watch window of the debugger
-    @property
-    def debug_states(self):
-        """Return formatted states for inspection in the debugger Watch window."""
-        return [
-            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
-            for n, v in zip(self.state_names, self.states, strict=True)
-        ]
-
-    # use debug_errors property to get errors as dictionaries for easier inspection in the Watch window of the debugger
-    @property
-    def debug_errors(self):
-        """Return formatted errors for inspection in the debugger Watch window."""
-        return [
-            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
-            for n, v in zip(self.error_names, self.errors, strict=True)
-        ]
-
     # combined: use debug_errors_states property
     @property
     def debug_states_errors(self):
         """Return aligned states and errors for inspection in the debugger."""
 
+        nw = 25  # Name column width
+        vw = 13  # Value column width
+
         return [
-            f"{'State':<40} {'Value':>9} {'Error':<40} {'Residual':>9}",
-            f"{'-'*40} {'-'*9} {'-'*40} {'-'*9}",
+            f"{'State':<{nw}} {'Value':>{vw}}   "
+            f"{'Error':<{nw}} {'Residual':>{vw}}",
+
+            f"{'-'*nw} {'-'*vw}   {'-'*nw} {'-'*vw}",
+
             *[
-                f"{ns['component_name'] + '.' + ns['parameter_name']:<40} "
-                f"= {vs:9.6g} "
-                f"{ne['component_name'] + '.' + ne['parameter_name']:<40} "
-                f"= {ve:9.6g}"
+                f"{ns['owner'].name + '.' + ns['descr']:<{nw}} "
+                f"{vs:{vw}.6g}   "
+                f"{ne['owner'].name + '.' + ne['descr']:<{nw}} "
+                f"{ve:{vw}.6g}"
                 for ns, vs, ne, ve in zip(
-                    self.state_names,
+                    self.states_metadata,
                     self.states,
-                    self.error_names,
+                    self.errors_metadata,
                     self.errors,
                     strict=True,
                 )
