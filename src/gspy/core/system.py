@@ -27,6 +27,7 @@ import gspy.core.constants as c
 from gspy.core.ambient import TAmbient
 from gspy.core.gaspath import TGaspath
 from gspy.core.heatsink import THeatsink
+from gspy.core.base_component import TComponent
 from gspy.core.shaft_component import TShaftComponent
 from gspy.core.constants import OUTPUT_BREAK_ROW
 
@@ -306,15 +307,47 @@ class TSystemModel:
         for shaft in self.shaft_list:
             shaft.istate = None
 
-    def add_state(self, state_name, initial_value):
-        self.states = np.append(self.states, initial_value)
-        self.state_names.append(state_name)
-        return len(self.states) - 1  # Return the index of the newly added state
+    # 2.1 def add_state(self, state_name, initial_value):
+    def add_state(self, state_object, state_name, initial_value):
 
-    def add_error(self, error_name, initial_value):
+        if isinstance(state_object, TComponent):
+            state_object_name = state_object.name
+        elif isinstance(state_object, TSystemModel):
+            state_object_name = state_object.model_name
+        else:
+            raise TypeError(
+                f"Unsupported state object type: {type(state_object).__name__}"
+            )
+
+        self.states = np.append(self.states, initial_value)
+
+        self.state_names.append({
+            "component_name": state_object_name,
+            "parameter_name": state_name
+        })
+
+        return len(self.states) - 1
+
+    # 2.1 def add_error(self, error_name, initial_value):
+    def add_error(self, error_object, error_name, initial_value):
+
+        if isinstance(error_object, TComponent):
+            error_object_name = error_object.name
+        elif isinstance(error_object, TSystemModel):
+            error_object_name = error_object.model_name
+        else:
+            raise TypeError(
+                f"Unsupported error object type: {type(error_object).__name__}"
+            )
+
         self.errors = np.append(self.errors, initial_value)
-        self.error_names.append(error_name)
-        return len(self.errors) - 1  # Return the index of the newly added error
+
+        self.error_names.append({
+            "component_name": error_object_name,
+            "parameter_name": error_name
+        })
+
+        return len(self.errors) - 1
 
     # def reinit_states_and_errors(self):
     #     # global states, errors
@@ -329,27 +362,34 @@ class TSystemModel:
     # use debug_states property to get states as dictionaries for easier inspection in the Watch window of the debugger
     @property
     def debug_states(self):
+        """Return formatted states for inspection in the debugger Watch window."""
         return [
-            f"{n:<20} = {v:9.6g}"
+            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
             for n, v in zip(self.state_names, self.states, strict=True)
         ]
 
     # use debug_errors property to get errors as dictionaries for easier inspection in the Watch window of the debugger
     @property
     def debug_errors(self):
+        """Return formatted errors for inspection in the debugger Watch window."""
         return [
-            f"{n:<20} = {v:9.6g}"
+            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
             for n, v in zip(self.error_names, self.errors, strict=True)
         ]
 
     # combined: use debug_errors_states property
     @property
     def debug_states_errors(self):
+        """Return aligned states and errors for inspection in the debugger."""
+
         return [
-            f"{'State':<20}   {'Value':>9}  {'Error':<20}   {'Residual':>9}",
-            f"{'-'*20}   {'-'*9}  {'-'*20}   {'-'*9}",
+            f"{'State':<40} {'Value':>9} {'Error':<40} {'Residual':>9}",
+            f"{'-'*40} {'-'*9} {'-'*40} {'-'*9}",
             *[
-                f"{ns:<20} = {vs:9.6g}  {ne:<20} = {ve:9.6g}"
+                f"{ns['component_name'] + '.' + ns['parameter_name']:<40} "
+                f"= {vs:9.6g} "
+                f"{ne['component_name'] + '.' + ne['parameter_name']:<40} "
+                f"= {ve:9.6g}"
                 for ns, vs, ne, ve in zip(
                     self.state_names,
                     self.states,
@@ -793,39 +833,42 @@ class TSystemModel:
     def list_states_and_errors(self):
         """Return aligned Markdown tables of system states and errors."""
 
-        def format_table(title, names):
-            # Split at the first underscore only
-            entries = [
-                str(name).split("_", 1) if "_" in str(name)
-                else [str(name), ""]
-                for name in names
-            ]
+        def format_table(title, entries):
 
-            # Escape Markdown table delimiters
-            entries = [
-                (component.replace("|", r"\|"),
-                detail.replace("|", r"\|"))
-                for component, detail in entries
+            # Extract component and parameter names
+            rows = [
+                (
+                    str(entry["component_name"]).replace("|", r"\|"),
+                    str(entry["parameter_name"]).replace("|", r"\|")
+                )
+                for entry in entries
             ]
 
             # Determine column widths
-            index_width = max(5, len(str(len(names) - 1)))
-            component_width = max(9, *(len(c) for c, _ in entries))
-            name_width = max(4, *(len(n) for _, n in entries))
+            index_width = max(5, len(str(len(rows) - 1)))
+            component_width = max(
+                9, *(len(component) for component, _ in rows)
+            )
+            name_width = max(
+                4, *(len(name) for _, name in rows)
+            )
 
+            # Model-specific title
             title = self.model_name.upper() + " " + title
 
+            # Markdown table header
             lines = [
                 f"### {title}",
                 f"| {'Index':>{index_width}} | "
                 f"{'Component':<{component_width}} | "
                 f"{'Name':<{name_width}} |",
-                f"|:{'-' * (index_width + 1)}|"
+                f"|{'-' * (index_width + 1)}:|"
                 f"{'-' * (component_width + 2)}|"
                 f"{'-' * (name_width + 2)}|",
             ]
 
-            for i, (component, name) in enumerate(entries):
+            # Table rows
+            for i, (component, name) in enumerate(rows):
                 lines.append(
                     f"| {i:>{index_width}} | "
                     f"{component:<{component_width}} | "

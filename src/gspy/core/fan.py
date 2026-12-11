@@ -179,32 +179,32 @@ class TFan(TTurboComponent):
             #  rotor speed
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_n = self.system.states.size-1
-            self.istate_n = self.system.add_state(self.name + '_N', 1.0)
+            self.istate_n = self.system.add_state(self, 'N', 1.0)
             self.shaft.istate = self.istate_n
 
             # state for bypass ratio BPR
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_BPR = self.system.states.size-1
-            self.istate_BPR = self.system.add_state(self.name + '_BPR', 1.0)
+            self.istate_BPR = self.system.add_state(self, 'BPR', 1.0)
 
             #  map beta core
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_beta_core = self.system.states.size-1
-            self.istate_beta_core = self.system.add_state(self.name + '_beta_core', 1.0)
+            self.istate_beta_core = self.system.add_state(self, 'Beta_core', 1.0)
 
             # map beta duct
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_beta_duct = self.system.states.size-1
-            self.istate_beta_duct = self.system.add_state(self.name + '_beta_duct', 1.0)
+            self.istate_beta_duct = self.system.add_state(self, 'Beta_duct', 1.0)
 
             # error for equation gas_in.mass = W (W according to map operating point)
             # self.system.errors = np.append(self.system.errors, 0)
             # self.ierror_wc_core = self.system.errors.size-1
-            self.ierror_wc_core = self.system.add_error(self.name + '_Wc_core', 0.0)
+            self.ierror_wc_core = self.system.add_error(self, 'Wc_core', 0.0)
 
             # self.system.errors = np.append(self.system.errors, 0)
             # self.ierror_wc_duct = self.system.errors.size-1
-            self.ierror_wc_duct = self.system.add_error(self.name + '_Wc_duct', 0.0)
+            self.ierror_wc_duct = self.system.add_error(self, 'Wc_duct', 0.0)
 
             # calculate parameters for output
             self.PR_core  = self.PRdes_core

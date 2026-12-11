@@ -51,8 +51,8 @@ class TEquation(TComponent):
         # super().PostRun(Mode, PointTime)
         if Mode == 'DP':
             # 2.1 Codex 2026-11-23 22:09 CET
-            self.istate_equation = self.system.add_state(f"{self.name}_free_var", 1.0)
-            self.ierror_equation = self.system.add_error(f"{self.name}_balance", 0.0)
+            self.istate_equation = self.system.add_state(self, "Free_var", 1.0)
+            self.ierror_equation = self.system.add_error(self, "Balance", 0.0)
             self.free_var_des_value = self.get_free_var_value()
             if self.free_var_norm_factor is None:
                 self.free_var_norm_factor = self.free_var_des_value

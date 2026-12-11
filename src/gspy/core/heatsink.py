@@ -19,7 +19,7 @@ import gspy.core.utils as fu
 
 class THeatsink(TComponent):
 
-    def __init__(self, 
+    def __init__(self,
                  *,
                  mass,  # mass of the heatskink
                  cp,    # specific heat
@@ -27,14 +27,14 @@ class THeatsink(TComponent):
                  T_first_guess,         # DP iteration first guess temperature
                  Q_norm_factor,         # Q error normalization factor for iteration
                  connected_heatsinks = None,  # list of connected heatsinks and heat transfer coefficients for heatpaths between heatsinks
-                 **kwargs): 
+                 **kwargs):
         super().__init__(**kwargs)
         self.mass = mass
-        self.cp = cp    
+        self.cp = cp
         self.Q_balance = 0
         self.T_trans_init = T_trans_init
         self.T_first_guess = T_first_guess
-        self.Q_norm_factor = Q_norm_factor 
+        self.Q_norm_factor = Q_norm_factor
         self.T = T_first_guess
 
     def PreRun(self, Mode, PointTime):
@@ -44,25 +44,25 @@ class THeatsink(TComponent):
 
     def Run(self, Mode, PointTime):
         if Mode == 'DP':
-            # define state and error for OD 
+            # define state and error for OD
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_T = self.system.states.size-1
-            self.istate_T = self.system.add_state(self.name + '_T', 1.0)    
+            self.istate_T = self.system.add_state(self, 'T', 1.0)
             # error for equation fs_in.wc = wcmap
             # self.system.errors = np.append(self.system.errors, 0)
             # self.ierror_Q = self.system.errors.size-1
-            self.ierror_Q = self.system.add_error(self.name + '_Q', 0.0)
+            self.ierror_Q = self.system.add_error(self, 'Q', 0.0)
         if self.heatpaths:
             Qhs_out = self.CalculateHeatTransfer(None, fu.HeatTransferLocation.HEATSINK)
             self.Q_balance += Qhs_out
         return self.T
-    
+
     def PostRun(self, Mode, PointTime):
         if Mode == 'DP':
-            self.T_des = self.T            
+            self.T_des = self.T
         if Mode == 'OD':
             self.system.errors[self.ierror_Q] = self.Q_balance/self.Q_norm_factor
-    
+
     def PrintPerformance(self, Mode, PointTime):
         super().PrintPerformance(Mode, PointTime)
         print(f"\t\tT        : {self.T:.1f} K")

@@ -29,7 +29,7 @@ class AMHealthParameter:
     component: object
     attribute_name: str
     reference_value: float = 1.0    # value of the map modifier factor at reference (e.g. heatlhy) condition, usually 1.
-                                    # map scale factors usually are 1, but can be set to other values for example to represent 
+                                    # map scale factors usually are 1, but can be set to other values for example to represent
                                     # a healthy condition at a different value than 1.0
     # bounds: tuple[float | None, float | None] = (None, None)
 
@@ -51,15 +51,15 @@ class TAMcontrol(TComponent):
         #                             (turbine1.map, "SF_wc_deter")
         #                         ])
 
-    def __init__(self, 
+    def __init__(self,
                  *,
-                measdatafilename, 
-                powersetting_comp_par, 
-                ambient_parameters, 
-                measurement_parameters, 
+                measdatafilename,
+                powersetting_comp_par,
+                ambient_parameters,
+                measurement_parameters,
                 health_parameters,
                 **kwargs):
-                        
+
         super().__init__(**kwargs)
         self.measdatafilename = measdatafilename
         self.powersetting_comp_par = powersetting_comp_par
@@ -86,11 +86,11 @@ class TAMcontrol(TComponent):
                 self.powersetting_comp_par = (self.powersetting_comp_par[0], 'Wf')
 
             if self.powersetting_comp_par[1] != 'Wf':
-                # self.system.states = np.append(self.system.states, 1)   
+                # self.system.states = np.append(self.system.states, 1)
                 # self.istate_Wf = self.system.states.size - 1
-                self.istate_Wf = self.system.add_state(self.name + '_Wf', 1.0)  
+                self.istate_Wf = self.system.add_state(self, 'Wf', 1.0)
                 # self.system.errors = np.append(self.system.errors, 0)
-                self.ierror_powerset = self.system.add_error(self.name + '_powerset', 0.0)
+                self.ierror_powerset = self.system.add_error(self, 'Power_setting', 0.0)
 
             # reset design reference
             self.measpardesvalues = np.array([])  # array to store the design values of the measured parameters, used to normalize the errors
@@ -165,7 +165,7 @@ class TAMcontrol(TComponent):
                 for hp in self.health_parameters
             ]
             self.measurement_error_indices = [
-                self.system.add_error(f"{self.name}_{mp.parameter_name}", 0.0)
+                self.system.add_error(self, mp.parameter_name", 0.0)
                 for mp in self.measurement_parameters
             ]
             self.measpardesvalues = np.asarray(

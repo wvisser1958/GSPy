@@ -1077,7 +1077,7 @@ class TExhaustNozzle(TGaspath):
             self.A_exit_des = result["A_exit_required"]
             self.A_exit = self.A_exit_des
 
-            self.ierror_w = self.system.add_error(self.name + '_A_exit', 0.0)
+            self.ierror_w = self.system.add_error(self, 'Aexit', 0.0)
 
             # self.V_throat = self.fs_throat.V
             # if self.V_throat <= 0:
