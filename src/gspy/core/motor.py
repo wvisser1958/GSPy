@@ -48,11 +48,11 @@ class TMotor(TOneShaftComponent):
 
         return out
 
-    def get_drive_shaft_power(self, Mode):
+    def get_drive_shaft_power(self, mode):
         # Power producer, so positive sign: power delivered to shaft
         # 2.1 WV
         # return self.power_kw
-        if Mode == "DP":
+        if mode == "DP":
             return self.power_kw_des * 1000  # convert kW to W for internal calculations
         else:
             return self.power_kw * 1000  # convert kW to W for internal calculations

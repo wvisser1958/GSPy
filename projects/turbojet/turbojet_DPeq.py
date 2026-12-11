@@ -83,7 +83,7 @@ def main():
     combustor1 = TCombustor(owner=turbojet,                 # owning system model object
                             name='Combustor1',              # component name
                             map_filename = None,            # map file name             # for future use of a combustor efficiency map
-                            control_component = fuelcontrol,# fuel control component    # fuel control component setting fuel flow depending on OD / PointTime point
+                            control_component = fuelcontrol,# fuel control component    # fuel control component setting fuel flow depending on OD / point_time point
                             station_in=3,
                             station_out=4,                  # station nr in and out
                             Wfdes=0.38,                     # Design point (DP) fuel flow Wfdes

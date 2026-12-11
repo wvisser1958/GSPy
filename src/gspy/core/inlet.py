@@ -33,8 +33,8 @@ class TInlet(TGaspath):
         # 2.1 separate TGasCondition for fs_in (do not share with ambient gaspath_condition)
         self.fs_in = TFlowState.create_empty(self.system.gas, station_nr=self.station_in)
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # assign fs in to system gaspath_conditions library
             self.system.gaspath_conditions[self.station_in] = self.fs_in
         # get ambient gas conditions into inlet entry conditions, Copy ambient flow, including total water
@@ -54,17 +54,17 @@ class TInlet(TGaspath):
         # Apply inlet pressure recovery etc.
         P_total_out = fs_amb.Pta * self.PR
 
-        if Mode == 'DP':
+        if mode == 'DP':
             # now scale all masses (liquid and gas) from 1 (i.e. the mass of TAmbient) to Wdes
             # self.owner.gaspath_conditions[self.station_in].mass = self.Wdes
             self.fs_in.scale_mass(self.Wdes)
 
         # super (TGasPath) Run sets fs_in, fs_in_des and fs_out to self.owner.gaspath_conditions[self.station_in]
         # and in DP mode sets fs_in_des to fs_in
-        # ??? super().Run(Mode, PointTime)
+        # ??? super().Run(mode, point_time)
 
         # self.fs_in.TP = self.fs_in.T, self.fs_in.P
-        # if Mode == 'DP':
+        # if mode == 'DP':
             # obsolete
             # self.fs_in.mass = self.Wdes
 
@@ -115,7 +115,7 @@ class TInlet(TGaspath):
         # No area information -> station represented as stagnated
         self.fs_out._set_static_equal_total()
 
-        self.Add_Q_to_fs_in_q(Mode)
+        self.Add_Q_to_fs_in_q(mode)
 
         self.system.gaspath_conditions[self.station_out] = self.fs_out
 

@@ -52,8 +52,8 @@ class TAMcontrol(TComponent):
         # set the input  points as the input data file row numbers
         return self.am_input['Point'].to_numpy()
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # reset all map modifiers back to 1
             for compmap, SFpar in self.mapmod_comps_pars_list:
                 setattr(compmap, SFpar, 1)
@@ -75,19 +75,19 @@ class TAMcontrol(TComponent):
         else:
             # set ambient conditions
             for ambientcondpar in self.ambientparnamelist:
-                # fsys.ambient.__setattr__(ambientcondpar, self.am_input.at[PointTime, ambientcondpar])
-                setattr(self.system.ambient, ambientcondpar, self.am_input.at[PointTime, ambientcondpar])
+                # fsys.ambient.__setattr__(ambientcondpar, self.am_input.at[point_time, ambientcondpar])
+                setattr(self.system.ambient, ambientcondpar, self.am_input.at[point_time, ambientcondpar])
 
             # set power setting
             psetcomp, psetpar = self.powersettingcomppar
 
             # ======================== AM input control ========================
             if self.powersettingcomppar[1] != 'Wf':
-                Wf_meas = self.am_input.at[PointTime, 'Wf']
+                Wf_meas = self.am_input.at[point_time, 'Wf']
                 SF_Wf = self.system.states[self.istate_Wf]
                 setattr(psetcomp, 'Wf', Wf_meas * SF_Wf)
             else:
-                setattr(psetcomp, psetpar, self.am_input.at[PointTime, psetpar])
+                setattr(psetcomp, psetpar, self.am_input.at[point_time, psetpar])
 
             #  set map modifiers according to states
             # setattr(compmap, SFpar, fsys.states[self.first_map_mod_stateindex+i])
@@ -95,8 +95,8 @@ class TAMcontrol(TComponent):
                 setattr(compmap, SFpar, self.system.states[self.first_map_mod_stateindex+i])
 
     # note that anything calculated in PostRun will not end up in the output_dict !
-    def PostRun(self, mode, PointTime):
-        # super().PostRun(Mode, PointTime)
+    def PostRun(self, mode, point_time):
+        # super().PostRun(mode, point_time)
         if mode == 'DP':
             #  add states and errors at end of existing states and errors of system model
             #  save the 1st index
@@ -120,7 +120,7 @@ class TAMcontrol(TComponent):
 
             for i, parname in enumerate(self.measparnamelist):
                 # Retrieve measurement and model value for each parameter
-                par_value_measured = self.am_input.at[PointTime, parname]
+                par_value_measured = self.am_input.at[point_time, parname]
                 error_idx = mapmod_start + i
                 # Apply tolerance to the error calculation
                 self.system.errors[error_idx] = (
@@ -152,7 +152,7 @@ class TAMcontrol(TComponent):
             # ======================= AM Powersetting control =======================
             if self.powersettingcomppar[1] != 'Wf':
                 # Get measured and modeled power setting
-                powerset_meas = self.am_input.at[PointTime, self.powersettingcomppar[1]]
+                powerset_meas = self.am_input.at[point_time, self.powersettingcomppar[1]]
                 powerset_model = self.system.output_dict[self.powersettingcomppar[1]]
 
                 # Set normalization reference if not already set
@@ -163,8 +163,8 @@ class TAMcontrol(TComponent):
                 self.system.errors[self.ierror_powerset] = (powerset_meas - powerset_model) / self.powerset_DP
 
 
-    def PrintPerformance(self, Mode, PointTime):
-        if Mode == 'DP':
+    def PrintPerformance(self, mode, point_time):
+        if mode == 'DP':
             pass
         else:
             for i, (compmap, SFpar) in enumerate(self.mapmod_comps_pars_list, start=0):

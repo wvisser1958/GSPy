@@ -36,20 +36,20 @@ class TEquation(TComponent):
     def set_free_var_value(self, value):
         setattr(self.obj_with_free_variable, self.free_var_attr_name, value)
 
-    def PreRun(self, Mode, PointTime):
-        # super().PostRun(Mode, PointTime)
-        if Mode != 'DP':
+    def PreRun(self, mode, point_time):
+        # super().PostRun(mode, point_time)
+        if mode != 'DP':
             self.free_var_value = self.free_var_norm_factor * self.system.states[self.istate_equation]
             if self.active:
                 self.set_free_var_value(-self.free_var_value * 1000) # from W to kW
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         pass
 
     # note that anything calculated in PostRun will not end up in the output_dict !
-    def PostRun(self, Mode, PointTime):
-        # super().PostRun(Mode, PointTime)
-        if Mode == 'DP':
+    def PostRun(self, mode, point_time):
+        # super().PostRun(mode, point_time)
+        if mode == 'DP':
             # 2.1 Codex 2026-11-23 22:09 CET
             self.istate_equation = self.system.add_state(self, "Free_var", 1.0)
             self.ierror_equation = self.system.add_error(self, "Balance", 0.0)
@@ -65,7 +65,7 @@ class TEquation(TComponent):
             Qduct = self.free_var_value
             self.system.errors[self.ierror_equation] = (Qfuel_conditioning - Qduct) / self.free_var_norm_factor
 
-    def PrintPerformance(self, Mode, PointTime):
+    def PrintPerformance(self, mode, point_time):
         pass
 
     def get_outputs(self):

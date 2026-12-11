@@ -87,13 +87,13 @@ class TStarterGenerator(TMotor):
         units["PF_" + self.name] = "[-]"
         return units
 
-    def get_drive_shaft_power(self, Mode: str) -> float:
+    def get_drive_shaft_power(self, mode: str) -> float:
         # Sign depends on operating mode: starter delivers power to shaft,
         # generator absorbs power from shaft
         # 2.1 WV
         # return self.power_kw * self.power_sign
         # 2.1 WV
-        if Mode == "DP":
+        if mode == "DP":
             return self.power_kw_des * self.power_sign * 1000  # convert kW to W for internal calculations
         else:
             return self.power_kw * self.power_sign * 1000  # convert kW to W for internal calculations

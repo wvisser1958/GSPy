@@ -37,13 +37,13 @@ class THeatsink(TComponent):
         self.Q_norm_factor = Q_norm_factor
         self.T = T_first_guess
 
-    def PreRun(self, Mode, PointTime):
+    def PreRun(self, mode, point_time):
         self.Q_balance = 0
-        if Mode == 'OD':
+        if mode == 'OD':
             self.T = self.system.states[self.istate_T] * self.T_des
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # define state and error for OD
             # self.system.states = np.append(self.system.states, 1)
             # self.istate_T = self.system.states.size-1
@@ -57,14 +57,14 @@ class THeatsink(TComponent):
             self.Q_balance += Qhs_out
         return self.T
 
-    def PostRun(self, Mode, PointTime):
-        if Mode == 'DP':
+    def PostRun(self, mode, point_time):
+        if mode == 'DP':
             self.T_des = self.T
-        if Mode == 'OD':
+        if mode == 'OD':
             self.system.errors[self.ierror_Q] = self.Q_balance/self.Q_norm_factor
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\t\tT        : {self.T:.1f} K")
         print(f"\t\tQ_balance: {self.Q_balance:.0f} W")
 

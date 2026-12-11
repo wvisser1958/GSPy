@@ -51,11 +51,11 @@ class TCompressor(TTurboComponent):
     def CreateMap(self, MapFilePath, shaft_id, Ncmapdes, Betamapdes):
         return TCompressorMap(self, self.name + '_map', MapFilePath, '', '', shaft_id, Ncmapdes, Betamapdes)
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
         # note that fs_in_q is the flow state with Q added, if any...
 
-        if Mode == 'DP':
+        if mode == 'DP':
             self.fs_out, self.PW = self.fs_in_q.compress_real_eta(
                 PR=self.PRdes,
                 out=self.fs_out,
@@ -141,7 +141,7 @@ class TCompressor(TTurboComponent):
                 # Compress Wbleed to bleed point
                 #  2.1
                 # dHW1 = fu.Compression(self.fs_in, bleed.fs_in, (self.fs_in.P+dP*bleed.dPfactor)/self.fs_in.P, self.Eta,
-                #                       self.Polytropic_DP_eta if Mode=='DP' else 0)
+                #                       self.Polytropic_DP_eta if mode=='DP' else 0)
                 # note that we are not using fs_in_q. Any Q added to bleed flow will only be added to bleed.fs_out
                 bleed.fs_in, dHW_bleed = self.fs_in.compress_real_eta(
                     PR=(self.fs_in.P+dP*bleed.dPfactor)/self.fs_in.P,
@@ -150,7 +150,7 @@ class TCompressor(TTurboComponent):
                     # # fd_out is set according to W_map, so also scale the bleed flows to W_map (increases numerical stability)
                     # W_out=bleed.bleedfraction*self.fs_in.W,
                     W_out=bleed.bleedfraction*self.W_map,
-                    Polytropic_Eta=self.Polytropic_DP_eta if Mode=='DP' else False,
+                    Polytropic_Eta=self.Polytropic_DP_eta if mode=='DP' else False,
                     tmp=self.fs_tmp_compression,
                     wet_effectiveness=self.wet_compression_effectiveness,
                     wet_compression_n_steps=self.wet_compression_stepcount
@@ -162,7 +162,7 @@ class TCompressor(TTurboComponent):
                 # now delta of compression power due to the bleed is
                 dHW_bleeds_total = dHW_bleeds_total + dHW_bleed
                 # run the bleed flow run code (default is simply the TGasPath method, sets bleed.fs_out to bleed.fs_in)
-                bleed.Run(Mode, PointTime)
+                bleed.Run(mode, point_time)
             #  correct outgoing mass flow rate
             self.fs_out.scale_mass(1 - total_all_bleed_fractions)
             # power is the power w/o bleeds scaled back to the mass flow minus bleeds, plus the power for the bleeds
@@ -175,11 +175,11 @@ class TCompressor(TTurboComponent):
         return self.fs_out
 
     # v1.2
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         if self.Bleeds != None:
             for bleed in self.Bleeds:
-                bleed.PrintPerformance(Mode, PointTime)
+                bleed.PrintPerformance(mode, point_time)
 
     # 2.0.0.0
     def get_outputs(self):

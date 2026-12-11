@@ -177,9 +177,9 @@ class TTurboComponent(TGaspath):
             # print(self.name + " map (dual) with operating curve saved in " + self.map.map_figure_file_path)
             print(f"{self.name} map (dual) with operating curve saved in {self.map.map_figure_file_path}")
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
+        if mode == 'DP':
             self.Ncdes = self.Ndes / fu.GetRotorspeedCorrectionFactor(self.fs_in)
             self.Nc = self.Ncdes
             self.Eta = self.Etades
@@ -204,8 +204,8 @@ class TTurboComponent(TGaspath):
             print(f"\tSFmap PR : {map.SFmap_PR :.4f}")
             print(f"\tSFmap Eta: {map.SFmap_Eta :.4f}")
 
-    def PrintPerformance(self, mode, PointTime):
-        super().PrintPerformance(mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tRotor speed  : {self.N:.0f} rpm")
         print(f"\tCorr Rotor speed : {self.Nc:.0f} rpm")
         if self.map != None:

@@ -53,10 +53,10 @@ class TLoad(TOneShaftComponent):
 
         return out
 
-    def get_drive_shaft_power(self, Mode):
+    def get_drive_shaft_power(self, mode):
         # Power consumer, so negative sign: power absorbed from shaft
         # 2.1 WV
-        if Mode == "DP":
+        if mode == "DP":
             return -self.power_kw_des * 1000  # convert kW to W for internal calculations
         else:
             return -self.power_kw * 1000  # convert kW to W for internal calculations

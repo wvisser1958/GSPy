@@ -119,7 +119,7 @@ def main():
         name="Combustor",          # Component name
         # map_filename = '',        # Map file name; for future use of a combustor efficiency map
         # OD fuel input from FuelControl
-        control_component=fuelcontrol, # Fuel control component; fuel control component setting fuel flow depending on OD / PointTime point
+        control_component=fuelcontrol, # Fuel control component; fuel control component setting fuel flow depending on OD / point_time point
         station_in="030",          # Station nr in
         station_out="040",         # Station nr out
         Wfdes=0.0637,              # Design point (DP) fuel flow Wfdes

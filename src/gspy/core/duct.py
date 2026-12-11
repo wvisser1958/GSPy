@@ -30,8 +30,8 @@ class TDuct(TGaspath):
         self.Qdes = Qdes
         self.Q = Qdes
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
         # v1.2 dprel proportional to Wc^2
         # dprel = (1 - self.PRdes) * np.square(self.Wc/self.Wcdes)
         

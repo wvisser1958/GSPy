@@ -132,7 +132,7 @@ class TAmbient(TComponent):
         raise ValueError(f"Unknown humidity_mode '{self.humidity_mode}'")
 
     def SetConditions(self,
-                    Mode=None,
+                    mode=None,
                     *,
                     Altitude=None,
                     Mach=None,
@@ -212,7 +212,7 @@ class TAmbient(TComponent):
             self.fs_ambient.enable_liquid_water = enable_liquid_water
 
         # Store design point input conditions
-        if Mode == 'DP':
+        if mode == 'DP':
             self.Altitude_des = Altitude
             self.Macha_des = Mach
             self.dTs_des = dTs
@@ -276,10 +276,10 @@ class TAmbient(TComponent):
             dry_Y_dict=self.system.air_Y
         )
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         Q_ambient = self.CalculateHeatTransfer(self.fs_ambient, fu.HeatTransferLocation.AMBIENT)
 
-        # if Mode == 'DP':  # alway reset de DP conditions
+        # if mode == 'DP':  # alway reset de DP conditions
         #     self.Altitude = self.Altitude_des
         #     self.Macha = self.Macha_des
         #     self.dTs = self.dTs_des

@@ -134,27 +134,27 @@ class TControl(TComponent):
             # return np.arange(0, point_count, 1)
             return self.OD_input_points
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # in case of DP control
             self.input_value = self.DP_input_value
         else:
             # 2.1 WV
-            point_time_input_value = self.system.get_value_at_point_time(PointTime)
+            point_time_input_value = self.system.get_value_at_point_time(point_time)
             if self.OD_controlled_parameter_name == None:
                 # just simple open loop control
                 # 2.0 OK Allow single value input of OD_start_value only
-                # self.input_value = self.OD_start_value + self.OD_input_points[PointTime] * self.OD_point_step_value
+                # self.input_value = self.OD_start_value + self.OD_input_points[point_time] * self.OD_point_step_value
                 self.input_value = self.OD_start_value # basic value
                 if not((self.OD_end_value == None) or (self.OD_point_step_value == None)):
                     # 2.1
-                    # self.input_value = self.input_value + self.OD_input_points[PointTime] * self.OD_point_step_value
+                    # self.input_value = self.input_value + self.OD_input_points[point_time] * self.OD_point_step_value
                     self.input_value = point_time_input_value
             else:
                 # input is coming from state, iterating toward value satisfying control equation
                 self.input_value = self.DP_input_value * self.system.states[self.istate_control]
             # 2.0 OK Allow single value input of OD_start_value only
-            # self.control_parameter_demand = self.OD_start_value + self.OD_input_points[PointTime] * self.OD_point_step_value
+            # self.control_parameter_demand = self.OD_start_value + self.OD_input_points[point_time] * self.OD_point_step_value
             # self.control_parameter_demand = self.OD_start_value
 
             # Set description of the control for output table
@@ -163,17 +163,17 @@ class TControl(TComponent):
 
             # # if not((self.OD_end_value == None) or (self.OD_point_step_value == None)):
             #     #  2.1
-            #     # self.control_parameter_demand = self.control_parameter_demand + self.OD_input_points[PointTime] * self.OD_point_step_value
+            #     # self.control_parameter_demand = self.control_parameter_demand + self.OD_input_points[point_time] * self.OD_point_step_value
             # self.control_parameter_demand = point_time_input_value
-            self.control_parameter_demand = self.system.get_value_at_point_time(PointTime)
+            self.control_parameter_demand = self.system.get_value_at_point_time(point_time)
             pass
 
     # 1.1 WV PostRun evaluates the equation for controlling parameter named OD_controlledparName to input
     # note that anything calculated in PostRun will not end up in the output_dict !
-    def PostRun(self, Mode, PointTime):
-        # super().PostRun(Mode, PointTime)
+    def PostRun(self, mode, point_time):
+        # super().PostRun(mode, point_time)
         if self.OD_controlled_parameter_name is not None:
-            if Mode == 'DP':
+            if mode == 'DP':
                 # self.system.states = np.append(self.system.states, 1)
                 # self.istate_control = self.system.states.size-1
                 self.istate_control = self.system.add_state(self, 'Control_state', 1.0)
@@ -188,7 +188,7 @@ class TControl(TComponent):
                     self.OD_parameter_norm_factor = self.OD_controlled_parameter_norm_factor
             else:
                 # get control demanded (set point) parameter value from input
-                # self.controlpar_demand = self.OD_startvalue + self.OD_inputpoints[PointTime] * self.OD_pointstepvalue
+                # self.controlpar_demand = self.OD_startvalue + self.OD_inputpoints[point_time] * self.OD_pointstepvalue
                 #  get control parameter current value
                 # lastrownumber = len(self.owner.OutputTable)
                 control_parameter_value = self.system.output_dict[self.OD_controlled_parameter_name]
