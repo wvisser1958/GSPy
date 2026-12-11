@@ -284,8 +284,8 @@ class TTurbine(TTurboComponent):
             self.system.errors[self.ierror_wc] = (W_in - fu.scalar(self.fs_in.mass)) / self.fs_in_des.W
             # 2.1 add the incoming cooling flow to the incoming flow to obtain the outgoing flow fs_out_W
             # 2.1 scale cooling flow to fs_in from to W_in
-            self.fs_out.W = self.fs_in.W + self.W_cl_tot
-            # self.fs_out.W = self.fs_in.W + self.fs_in.W/W_in * self.W_cl_tot
+            # self.fs_out.W = self.fs_in.W + self.W_cl_tot
+            self.fs_out.W = self.fs_in.W + self.fs_in.W/W_in * self.W_cl_tot
 
             # 1.6.0.8 renaming: gross power excl. mech. losses = DHW (added), mechanical power output = PW
             self.PW = self.DHW * self.Etamechdes

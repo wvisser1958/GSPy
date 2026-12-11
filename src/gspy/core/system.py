@@ -298,66 +298,131 @@ class TSystemModel:
     def get_gaspathcomponent_object_inlet_stationnr(self, astationnr):
         return next((obj for obj in self.component_run_list if (isinstance(obj, TGaspath)) and (obj.station_in == astationnr)), None)
 
+    # states and errors management
+    # ****************************
     def reset_states_and_errors(self):
-        # global states, errors
         self.states = np.array([], dtype=float)
-        self.state_names = []
         self.errors = np.array([], dtype=float)
-        self.error_names = []
+
+        self.state_metadata = []
+        self.error_metadata = []
+
         for shaft in self.shaft_list:
             shaft.istate = None
 
-    # 2.1 def add_state(self, state_name, initial_value):
-    def add_state(self, state_object, state_name, initial_value):
-
-        if isinstance(state_object, TComponent):
-            state_object_name = state_object.name
-        elif isinstance(state_object, TSystemModel):
-            state_object_name = state_object.model_name
-        else:
-            raise TypeError(
-                f"Unsupported state object type: {type(state_object).__name__}"
-            )
-
+    def add_state(self, owner, description, initial_value):
         self.states = np.append(self.states, initial_value)
 
-        self.state_names.append({
-            "component_name": state_object_name,
-            "parameter_name": state_name
+        self.state_metadata.append({
+            "owner": owner,
+            "descr": description,
+            "initial_value": initial_value
         })
 
         return len(self.states) - 1
 
-    # 2.1 def add_error(self, error_name, initial_value):
-    def add_error(self, error_object, error_name, initial_value):
-
-        if isinstance(error_object, TComponent):
-            error_object_name = error_object.name
-        elif isinstance(error_object, TSystemModel):
-            error_object_name = error_object.model_name
-        else:
-            raise TypeError(
-                f"Unsupported error object type: {type(error_object).__name__}"
-            )
-
+    def add_error(self, owner, description, initial_value):
         self.errors = np.append(self.errors, initial_value)
 
-        self.error_names.append({
-            "component_name": error_object_name,
-            "parameter_name": error_name
+        self.error_metadata.append({
+            "owner": owner,
+            "descr": description
         })
 
         return len(self.errors) - 1
 
-    # def reinit_states_and_errors(self):
-    #     # global states, errors
-    #     for state in self.states:
-    #         state = 1
-    #     for error in self.errors:
-    #         error = 0
     def reinit_states_and_errors(self):
-        self.states[:] = 1
-        self.errors[:] = 0
+        self.states[:] = [
+            info["initial_value"] for info in self.state_metadata
+        ]
+        self.errors[:] = 0.0
+
+    def get_state_info(self, i):
+        return {
+            **self.state_metadata[i],
+            "value": self.states[i]
+        }
+
+    def get_error_info(self, i):
+        return {
+            **self.error_metadata[i],
+            "value": self.errors[i]
+        }
+
+    @property
+    def states_info(self):
+        return [
+            f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
+            for info, value in zip(
+                self.state_metadata, self.states, strict=True
+            )
+        ]
+
+    @property
+    def errors_info(self):
+        return [
+            f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
+            for info, value in zip(
+                self.error_metadata, self.errors, strict=True
+            )
+        ]
+
+    def vprint_states_and_errors_check(self):
+        self.vprint(f"Nr. of state variables: {len(self.states)}\nNr. of error equations: {len(self.errors)}")
+        if len(self.states) != len(self.errors):
+            raise ValueError("number of error equations must equal number of state variables")
+
+    def list_states_and_errors(self):
+        """Return aligned Markdown tables of system states and errors."""
+
+        def format_table(title, entries):
+
+            # Extract component and parameter names
+            rows = [
+                (
+                    str(entry["component_name"]).replace("|", r"\|"),
+                    str(entry["parameter_name"]).replace("|", r"\|")
+                )
+                for entry in entries
+            ]
+
+            # Determine column widths
+            index_width = max(5, len(str(len(rows) - 1)))
+            component_width = max(
+                9, *(len(component) for component, _ in rows)
+            )
+            name_width = max(
+                4, *(len(name) for _, name in rows)
+            )
+
+            # Model-specific title
+            title = self.model_name.upper() + " " + title
+
+            # Markdown table header
+            lines = [
+                f"### {title}",
+                f"| {'Index':>{index_width}} | "
+                f"{'Component':<{component_width}} | "
+                f"{'Name':<{name_width}} |",
+                f"|{'-' * (index_width + 1)}:|"
+                f"{'-' * (component_width + 2)}|"
+                f"{'-' * (name_width + 2)}|",
+            ]
+
+            # Table rows
+            for i, (component, name) in enumerate(rows):
+                lines.append(
+                    f"| {i:>{index_width}} | "
+                    f"{component:<{component_width}} | "
+                    f"{name:<{name_width}} |"
+                )
+
+            return "\n".join(lines)
+
+        states_table = format_table("States", self.state_names)
+        errors_table = format_table("Errors", self.error_names)
+
+        return states_table + "\n\n" + errors_table
 
     # use debug_states property to get states as dictionaries for easier inspection in the Watch window of the debugger
     @property
@@ -640,10 +705,10 @@ class TSystemModel:
             return errors
 
         # 2.1 Codex 2026-11-23 22:09 CET
-        if self.states.size != len(self.state_names):
-            raise RuntimeError("OD state values and names have different counts.")
-        if self.errors.size != len(self.error_names):
-            raise RuntimeError("OD residual values and names have different counts.")
+        # if self.states.size != len(self.state_names):
+        #     raise RuntimeError("OD state values and names have different counts.")
+        # if self.errors.size != len(self.error_names):
+        #     raise RuntimeError("OD residual values and names have different counts.")
         if self.states.size != self.errors.size:
             raise RuntimeError(
                 f"OD solve has {self.states.size} states and "
@@ -824,63 +889,6 @@ class TSystemModel:
 
         # 2.1 keep track of last point_time value
         self.point_time = point_time
-
-    def vprint_states_and_errors_check(self):
-        self.vprint(f"Nr. of state variables: {len(self.states)}\nNr. of error equations: {len(self.errors)}")
-        if len(self.states) != len(self.errors):
-            raise ValueError("number of error equations must equal number of state variables")
-
-    def list_states_and_errors(self):
-        """Return aligned Markdown tables of system states and errors."""
-
-        def format_table(title, entries):
-
-            # Extract component and parameter names
-            rows = [
-                (
-                    str(entry["component_name"]).replace("|", r"\|"),
-                    str(entry["parameter_name"]).replace("|", r"\|")
-                )
-                for entry in entries
-            ]
-
-            # Determine column widths
-            index_width = max(5, len(str(len(rows) - 1)))
-            component_width = max(
-                9, *(len(component) for component, _ in rows)
-            )
-            name_width = max(
-                4, *(len(name) for _, name in rows)
-            )
-
-            # Model-specific title
-            title = self.model_name.upper() + " " + title
-
-            # Markdown table header
-            lines = [
-                f"### {title}",
-                f"| {'Index':>{index_width}} | "
-                f"{'Component':<{component_width}} | "
-                f"{'Name':<{name_width}} |",
-                f"|{'-' * (index_width + 1)}:|"
-                f"{'-' * (component_width + 2)}|"
-                f"{'-' * (name_width + 2)}|",
-            ]
-
-            # Table rows
-            for i, (component, name) in enumerate(rows):
-                lines.append(
-                    f"| {i:>{index_width}} | "
-                    f"{component:<{component_width}} | "
-                    f"{name:<{name_width}} |"
-                )
-
-            return "\n".join(lines)
-
-        states_table = format_table("States", self.state_names)
-        errors_table = format_table("Errors", self.error_names)
-
-        return states_table + "\n\n" + errors_table
 
     def prepare_output_table(self):
         #  collect output_rows in dataframe, for processing in OutputToCSV, Plot_X_nY_graph, PlotMaps etc.
