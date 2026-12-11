@@ -43,11 +43,11 @@ def main():
     # FuelControl for open loop direct control of fuel flow
     # fuelcontrol = TControl(turbojet, 'Fcontrol', '', 1.1, 1.1, 0.08, -0.01, None)
     fuelcontrol = TControl(system = turbojet,            # owning system model object
-                           name='Fcontrol',             # component name
+                           name='Fcontrol_cool',             # component name
                            DP_input_value=0.38,         # design point (DP) input
                            # off design control input ranging from 0.38 down to 0.8 with steps of -0.01
                            OD_start_value=0.38,
-                           OD_end_value=0.08,
+                           OD_end_value=0.2,
                            OD_point_step_value=-0.01,   # off design (OD) input: starting value, end value and step value OR alternatively:
                            # 1235.9, 835.9, -25,        # off design (OD) input: starting value, end value and step value OR alternatively:
 
@@ -88,7 +88,7 @@ def main():
                                     dPfactor = 1.0)]
 
     compressor1 = TCompressor(system=turbojet,               # owning system model object
-                              name='Compressor1',           # component name
+                              name='Compressor1_cool',           # component name
                               map_filename='compmap.map' ,  # map file name
                               station_in = 2,               # station nr in and out
                               station_out=3,
@@ -103,7 +103,7 @@ def main():
                               heatpaths = None)             # optional list of heat path links with heatsinks
 
     combustor1 = TCombustor(system=turbojet,                 # owning system model object
-                            name='Combustor1',              # component name
+                            name='Combustor1_cool',              # component name
                             map_filename = None,            # map file name             # for future use of a combustor efficiency map
                             # OD fuel input from FuelControl
                             control_component = fuelcontrol,# fuel control component    # fuel control component setting fuel flow depending on OD / PointTime point
@@ -164,11 +164,11 @@ def main():
                                     frombleednumber = 2,      # from bleed flow nr
                                     fractiontakendes = 1,    # fraction of bleed flow taken
                                     dPfraction = 1.0,
-                                    W_tur_eff_fraction = 1.0,    # dP fraction (extend to which expansion contributes to turbine power)
+                                    W_tur_eff_fraction = 0.0,    # dP fraction (extend to which expansion contributes to turbine power)
                                     Rexit = 0.0)]
 
     turbine1 =    TTurbine(system=turbojet,              # owning system model object
-                           name='Turbine1',             # component name
+                           name='Turbine_cool',             # component name
                            map_filename='turbimap.map', # map file name
                            control_component=None,      # optional control component
                            station_in=4,
@@ -255,7 +255,7 @@ def main():
                             [   ("T4",              "TIT [K]",                  "blue"),
                                 ("T5",              "EGT [K]",                  "blue"),
                                 ("W2",              "Inlet mass flow [kg/s]",   "blue"),
-                                ("Wf_Combustor1",   "Fuel flow [kg/s]",         "blue"),
+                                ("Wf_Combustor1_cool",   "Fuel flow [kg/s]",         "blue"),
                                 ("FN",              "Net thrust [kN]",          "blue")            ])
 
      # Create component map plots with operating lines if available
