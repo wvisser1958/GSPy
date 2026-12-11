@@ -39,9 +39,9 @@ class TCoolingFlow(TGaspath):
                                                    station_nr=self.station_out,
                                                    enable_liquid_water=False)
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
+        if mode == 'DP':
             self.fractiontaken = self.fractiontakendes
             # quantity of gas after injection: is a fraction of fs_in so cannot be the same as fs_in which is the out of the
             # bleed flow, which must keep its total bleed flow mass flow rate
@@ -58,8 +58,8 @@ class TCoolingFlow(TGaspath):
         # obsolete self.W = self.fs_out.W
         return self.fs_out
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tFraction from bleed nr {self.frombleednumber}: {self.fractiontaken:.2f}")
         print(f"\tInject conditions:")
         print(f"\t\tTemperature : {self.fs_injected.T:.1f} K")

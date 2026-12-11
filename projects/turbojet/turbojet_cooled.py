@@ -47,7 +47,7 @@ def main():
                            DP_input_value=0.38,         # design point (DP) input
                            # off design control input ranging from 0.38 down to 0.8 with steps of -0.01
                            OD_start_value=0.38,
-                           OD_end_value=0.2,
+                           OD_end_value=0.08,
                            OD_point_step_value=-0.01,   # off design (OD) input: starting value, end value and step value OR alternatively:
                            # 1235.9, 835.9, -25,        # off design (OD) input: starting value, end value and step value OR alternatively:
 
@@ -106,7 +106,7 @@ def main():
                             name='Combustor1_cool',              # component name
                             map_filename = None,            # map file name             # for future use of a combustor efficiency map
                             # OD fuel input from FuelControl
-                            control_component = fuelcontrol,# fuel control component    # fuel control component setting fuel flow depending on OD / PointTime point
+                            control_component = fuelcontrol,# fuel control component    # fuel control component setting fuel flow depending on OD / point_time point
                             station_in=3,
                             station_out=4,                  # station nr in and out
                             Wfdes=0.38,                     # Design point (DP) fuel flow Wfdes
@@ -164,7 +164,7 @@ def main():
                                     frombleednumber = 2,      # from bleed flow nr
                                     fractiontakendes = 1,    # fraction of bleed flow taken
                                     dPfraction = 1.0,
-                                    W_tur_eff_fraction = 0.0,    # dP fraction (extend to which expansion contributes to turbine power)
+                                    W_tur_eff_fraction = 1.0,    # dP fraction (extend to which expansion contributes to turbine power)
                                     Rexit = 0.0)]
 
     turbine1 =    TTurbine(system=turbojet,              # owning system model object

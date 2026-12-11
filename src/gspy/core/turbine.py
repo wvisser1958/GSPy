@@ -57,9 +57,9 @@ class TTurbine(TTurboComponent):
             agaspathcomponent = self.system.get_gaspathcomponent_object_inlet_stationnr(agaspathcomponent.station_out)
         return PRdesuntilAmbient
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
 
-        super().Run(Mode, PointTime)
+        super().Run(mode, point_time)
         Sin = self.fs_in.gas_q.entropy_mass
         Pin = self.fs_in.gas_q.P
 
@@ -72,7 +72,7 @@ class TTurbine(TTurboComponent):
             # we are assuming not liquid water in the bleed flows, so also not in the cooling flows
             for cf in self.CoolingFlows:
                 # if cf.fs_in.W > c.W_ABS_TOL:
-                cf.Run(Mode, PointTime)  # this calculates the bleed flow rate, set fs_injected to fs_in * fractiontaken, and sets fs_out to fs_injected
+                cf.Run(mode, point_time)  # this calculates the bleed flow rate, set fs_injected to fs_in * fractiontaken, and sets fs_out to fs_injected
                 # pumping power for blade cooling
                 if cf.fs_injected.W > c.W_ABS_TOL:
                     if cf.Rexit > 0:
@@ -97,12 +97,12 @@ class TTurbine(TTurboComponent):
                         PRexp = (self.fs_out.P + dPexp) / self.fs_out.P
                         # 2.1
                         # cf.DHWexp = fu.TurbineExpansion(cf.fs_injected, cf.fs_out, PRexp, self.Eta, cf.W,
-                        #                                 self.Polytropic_DP_eta if Mode == 'DP' else 0)
+                        #                                 self.Polytropic_DP_eta if mode == 'DP' else 0)
                         cf.fs_out, cf.DHWexp = cf.fs_injected.expand_real_eta(
                             PR=PRexp,
                             out=cf.fs_out,
                             eta=self.Eta,
-                            polytropic_eta=self.Polytropic_DP_eta if Mode == 'DP' else False
+                            polytropic_eta=self.Polytropic_DP_eta if mode == 'DP' else False
                         )
 
                         self.DHW_cl_exp += cf.DHWexp
@@ -133,13 +133,13 @@ class TTurbine(TTurboComponent):
             # 1.6.0.8 renaming: gross power excl. mech. losses = DHW, mechanical power output = PW
             # PW_PR = fu.TurbineExpansion(self.fs_in, self.fs_out, PR_iter, self.Eta, None, self.Polytropic_Eta)
             # DHW_PR = fu.TurbineExpansion(self.fs_in, self.fs_out, PR_iter, self.Eta, None,
-            #                              self.Polytropic_DP_eta if Mode == 'DP' else 0)
+            #                              self.Polytropic_DP_eta if mode == 'DP' else 0)
             # 2.1 bug fix Immanuel: Expansion starts after heat transfer at turbine inlet, at state fs_in_q
             self.fs_out, DHW_PR = self.fs_in_q.expand_real_eta(
                 PR=PR_iter,
                 out=self.fs_out,
                 eta=self.Eta,
-                polytropic_eta=self.Polytropic_DP_eta if Mode == 'DP' else False
+                polytropic_eta=self.Polytropic_DP_eta if mode == 'DP' else False
             )
 
             # cooling flow effects
@@ -155,7 +155,7 @@ class TTurbine(TTurboComponent):
 
             return (PW_PR - self.PW)/self.PW
 
-        if Mode == 'DP':
+        if mode == 'DP':
         # ******************** DP design mode *************************
             self.W_cl_eff = 0
             if self.TurbineType == 'GG':    # gas generator or fan lpt turbine, providing all power required by compressor(s) or fan
@@ -198,7 +198,7 @@ class TTurbine(TTurboComponent):
                     PR=self.PRdes,
                     out=self.fs_out,
                     eta=self.Etades,
-                    polytropic_eta=self.Polytropic_DP_eta if Mode == 'DP' else False
+                    polytropic_eta=self.Polytropic_DP_eta if mode == 'DP' else False
                 )
 
                 # v1.2
@@ -281,11 +281,11 @@ class TTurbine(TTurboComponent):
 
             # 2.1 calculate flow error residual for mass flow rate conservation, including cooling flow effects
             # this means Wmap (total flow according to map), minus the part from the cooling flow must equal the actual incoming flow fs_in.W
-            self.system.errors[self.ierror_wc ] = (W_in - fu.scalar(self.fs_in.mass)) / self.fs_in_des.W
+            self.system.errors[self.ierror_wc] = (W_in - fu.scalar(self.fs_in.mass)) / self.fs_in_des.W
             # 2.1 add the incoming cooling flow to the incoming flow to obtain the outgoing flow fs_out_W
             # 2.1 scale cooling flow to fs_in from to W_in
-            # self.fs_out.W = self.fs_in.W + self.W_cl_tot
-            self.fs_out.W = self.fs_in.W + self.fs_in.W/W_in * self.W_cl_tot
+            self.fs_out.W = self.fs_in.W + self.W_cl_tot
+            # self.fs_out.W = self.fs_in.W + self.fs_in.W/W_in * self.W_cl_tot
 
             # 1.6.0.8 renaming: gross power excl. mech. losses = DHW (added), mechanical power output = PW
             self.PW = self.DHW * self.Etamechdes
@@ -312,11 +312,11 @@ class TTurbine(TTurboComponent):
         return self.fs_out
 
     # v1.2
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         if self.CoolingFlows != None:
             for coolingflow in self.CoolingFlows:
-                coolingflow.PrintPerformance(Mode, PointTime)
+                coolingflow.PrintPerformance(mode, point_time)
 
     # 2.0.0.0
     def get_outputs(self):

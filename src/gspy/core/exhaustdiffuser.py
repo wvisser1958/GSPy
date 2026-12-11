@@ -34,10 +34,10 @@ class TExhaustDiffuser(TGaspath):
         super().__init__(**kwargs)
         self.PRdes = PRdes
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
         # add nozzle throat station
-        if Mode == 'DP':
+        if mode == 'DP':
             self.GasThroat = ct.Quantity(self.fs_in.phase, mass = self.fs_in.mass, constant='HP')
         else:
             self.GasThroat.TPY = self.fs_in.TPY
@@ -51,7 +51,7 @@ class TExhaustDiffuser(TGaspath):
         # in derived version, maybe make PR loss map
         dprel = (1 - self.PRdes) * np.square(self.fs_in.Wc/self.fs_in_des.Wc)
         self.PR = 1 - dprel
-        if Mode == 'DP':
+        if mode == 'DP':
             # diffuser
             # use GasThroat as exit here
             self.GasThroat.TP = self.fs_in.T, Pout
@@ -68,8 +68,8 @@ class TExhaustDiffuser(TGaspath):
 
         return self.fs_out
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         # Print and return the results
         print(f"\t\tExit static temperature: {self.fs_out.T:.1f} K")
         print(f"\t\tExit static pressure: {self.fs_out.P:.0f} Pa")

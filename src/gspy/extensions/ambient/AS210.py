@@ -1345,7 +1345,7 @@ if TComponent is not None:
         # ------------------------------------------------------------------
         def SetConditionsAS210(
             self,
-            Mode='OD',
+            mode='OD',
             *,
             alt_in=None,
             dTs_in=None,
@@ -1389,7 +1389,7 @@ if TComponent is not None:
                                     switchMode='ALDTVC')
             """
             self.SetConditions(
-                Mode,
+                mode,
                 alt_in=alt_in,
                 dTs_in=dTs_in,
                 humRel_in=humRel_in,
@@ -1477,7 +1477,7 @@ if TComponent is not None:
         # ------------------------------------------------------------------
         def SetConditions(
             self,
-            Mode,
+            mode,
             alt_in=None,
             MN_in=None,
             dTs_in=None,
@@ -1495,7 +1495,7 @@ if TComponent is not None:
             switchHum=None,
             switchMode=None,
         ):
-            target = '_des' if Mode == 'DP' else ''
+            target = '_des' if mode == 'DP' else ''
 
             effective_switch_mode = switchMode if switchMode is not None else getattr(self, f'switchMode{target}', 'ALDTMN')
             effective_switch_day = switchDay if switchDay is not None else getattr(self, f'switchDay{target}', 'STANDARD')
@@ -1551,10 +1551,10 @@ if TComponent is not None:
         # ------------------------------------------------------------------
         # Core of the adapter — executed every DP or OD simulation step
         # ------------------------------------------------------------------
-        def Run(self, Mode, PointTime):
+        def Run(self, mode, point_time):
 
             # Apply DP conditions if needed (GSPy convention)
-            if Mode == 'DP':
+            if mode == 'DP':
                 for name in (
                     'alt_in', 'dTs_in', 'humRel_in', 'humSp_in', 'MN_in', 'Ps_in', 'Pt_in',
                     'Ts_in', 'Tt_in', 'VEAS_in', 'VCAS_in', 'VTAS_in',

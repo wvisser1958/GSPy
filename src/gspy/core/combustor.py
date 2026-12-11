@@ -70,7 +70,7 @@ class TCombustor(TGaspath):
         # self.FuelCompositiondes = FuelCompositiondes
         # self.Cp_fuel_des = Cp_fuel_des
 
-        self.SetFuel(Mode='DP',
+        self.SetFuel(mode='DP',
                     Init=True,
                      aTfuel=Tfueldes,
                      aLHV=LHVdes,
@@ -96,7 +96,7 @@ class TCombustor(TGaspath):
         self.check_Wfdes_consistent = check_Wfdes_consistent
 
     def SetFuel(self,
-                Mode='DP',
+                mode='DP',
                 *,
                 Init=False,
                 aTfuel=None,
@@ -106,11 +106,11 @@ class TCombustor(TGaspath):
                 aFuelComposition=None,
                 Cp_fuel=None):
 
-        if Mode not in ('DP', 'OD'):
-            raise ValueError(f"Invalid fuel mode: {Mode}")
+        if mode not in ('DP', 'OD'):
+            raise ValueError(f"Invalid fuel mode: {mode}")
 
-        if Init and Mode != 'DP':
-            raise ValueError("Init=True requires Mode='DP'.")
+        if Init and mode != 'DP':
+            raise ValueError("Init=True requires mode='DP'.")
 
         # Check conflicting input arguments
         has_composition = aFuelComposition is not None
@@ -134,7 +134,7 @@ class TCombustor(TGaspath):
             self.Cp_fuel_des = 2000.0  # J/(kg K)
 
         # Select starting values
-        if Mode == 'DP':
+        if mode == 'DP':
             Tfuel = self.Tfuel_des
             LHV = self.LHV_des
             HCratio = self.HCratio_des
@@ -194,7 +194,7 @@ class TCombustor(TGaspath):
         self.Cp_fuel = cp
 
         # DP also updates design-point properties
-        if Mode == 'DP':
+        if mode == 'DP':
             self.Tfuel_des = Tfuel
             self.LHV_des = LHV
             self.HCratio_des = HCratio
@@ -370,13 +370,13 @@ class TCombustor(TGaspath):
     #     except Exception as e:
     #         print(f"Exception error {e} in {self.name} Fund. Press. Loss calculation, Hint: increase (burner) duct cross area.")
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         # 2.1 Codex 2026-11-23 13:08 CET
         self.control = self.system.resolve_control(
             self.control, component_name=self.name
         )
 
-        def CalcEndConditions(PointTime, Mode):
+        def CalcEndConditions(point_time, mode):
             if self.Tfuel is None:      # assume Tfuel equal to T of air in
                 self.Tfuelin = self.fs_in_q.T
             else:                       # use user specified Tfuel
@@ -488,7 +488,7 @@ class TCombustor(TGaspath):
                 # now set exit gas_out H to h_prod_final, this will calculate gas_out.T
                 self.fs_out.HP = H_prod_final, Pin
 
-                if self.system.high_gas_fidelity or (Mode == 'DP'):
+                if self.system.high_gas_fidelity or (mode == 'DP'):
                     self.fs_out.equilibrate_combustor_mixture()
 
             else:  # Fuel specification based on FuelComposition and Tfuel
@@ -560,7 +560,7 @@ class TCombustor(TGaspath):
             self.system.gaspath_conditions[self.station_out] = self.fs_out
             return self.fs_out.T
 
-        super().Run(Mode, PointTime)
+        super().Run(mode, point_time)
 
         # self.GetLHV()
 
@@ -572,7 +572,7 @@ class TCombustor(TGaspath):
         self.Y_out_0 = self.fs_out.gas_q.Y
         self.W_gas_in_0 = self.fs_out.gas_q.mass
 
-        if Mode == 'DP':
+        if mode == 'DP':
             if self.Texitdes is not None: # calc Wf from Texit, use Wfdes as Wf first guess
                 self.Texit = self.Texitdes  # now self.Wfdes is 1st guess for iteration to Text
 
@@ -614,7 +614,7 @@ class TCombustor(TGaspath):
 
         # 2.1
         # if (self.control is not None) and (self.control.OD_controlled_parameter_name is None) and  (self.Texit is not None): # calc Wf from Texit
-        if Mode == 'DP':
+        if mode == 'DP':
             if  (self.Texit is not None):
                 # initial guess for Wf
                 Wf0 = self.Wfdes  # if Texit specified, Wfdes is initial guess
@@ -624,7 +624,7 @@ class TCombustor(TGaspath):
                     # 1.6.0.5
                     # self.Wf=Wfiter[0]
                     self.Wf=float(Wfiter)
-                    return CalcEndConditions(PointTime, Mode) - self.Texit
+                    return CalcEndConditions(point_time, mode) - self.Texit
                 solution = root_scalar(equation,
 
                                         method = 'secant',
@@ -639,12 +639,12 @@ class TCombustor(TGaspath):
                 else:
                     print(f"Wf for Combustor DP Texit value of {self.Texit:.0f} not found")
             else:
-                CalcEndConditions(PointTime, Mode) # just calculate using self.Wf (= self.Wfdes)
+                CalcEndConditions(point_time, mode) # just calculate using self.Wf (= self.Wfdes)
 
         else: # OD off-design
             # if for off-design T4 input is needed: just do it using a TControl for T4
             # so the old method of version 2.0 is abandoned here
-            CalcEndConditions(PointTime, Mode) # just calculate using self.Wf
+            CalcEndConditions(point_time, mode) # just calculate using self.Wf
 
         #  add fuel to system level total fuel flow
         self.system.WF = self.system.WF + self.Wf
@@ -653,8 +653,8 @@ class TCombustor(TGaspath):
 
         return self.fs_out
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tFuel flow                 : {self.Wf:.4f} kg/s")
         print(f"\tCombustion End Temperature: {self.fs_out.T:.2f} K")
 

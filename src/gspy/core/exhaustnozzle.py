@@ -1049,8 +1049,8 @@ class TExhaustNozzle(TGaspath):
 
         return cd
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
         self.fs_throat.copy_from(self.fs_in, overrule_enable_liquid_water=self.enable_liquid_water)
 
         Hin = self.fs_in.gas_q.enthalpy_mass
@@ -1061,7 +1061,7 @@ class TExhaustNozzle(TGaspath):
         # # v1.2
         # self.PR = Pin/Pout
         self.PR = Pin/P_amb
-        if Mode == 'DP':
+        if mode == 'DP':
             self.PRdes = self.PR
 
             result = self.determine_nozzle_conditions(
@@ -1131,13 +1131,13 @@ class TExhaustNozzle(TGaspath):
 
         return self.fs_out
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         # Print and return the results
         print(f"\t\tExit static temperature: {self.fs_out.T:.1f} K")
         print(f"\t\tExit static pressure: {self.fs_out.P:.0f} Pa")
         print(f"\t\tExit velocity: {self.V_throat:.2f} m/s")
-        if Mode == 'DP':
+        if mode == 'DP':
             print(f"\t\tThroat area (DP): {self.A_throat_des:.4f} m2")
         print(f"\t\tAthroat: {self.A_throat:.4f} m2")
         print(f"\t\tThroat static pressure: {self.P_throat:.0f} Pa")

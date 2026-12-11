@@ -44,8 +44,8 @@ class TShaft(TComponent):
         self.Ndot = None
 
     # 2.1
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             self.Nt = self.Ntdes
         else:
             if self.istate is not None:

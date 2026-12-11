@@ -54,11 +54,11 @@ class TWaterInjector(TDuct):
         self.m_evap = 0.0
         self.m_discard = 0.0
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         if self.percent_water_injection_des != 0.0 and self.w_water_injection_des != 0.0:
             raise ValueError("Either percent_water_injection_des and/or w_water_injection_des must be nonzero")
             
-        self.fs_out = super().Run(Mode, PointTime)
+        self.fs_out = super().Run(mode, point_time)
         #  override disabling of liquid water model in TDuct.Run() to keep the liquid water model enabled for further downstream modeling
         self.fs_out.enable_liquid_water = self.enable_liquid_water
         if self.percent_water_injection > 0.0:
@@ -138,8 +138,8 @@ class TWaterInjector(TDuct):
 
     #     return flow_state
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tPercent water injection   : {self.percent_water_injection:.2f} %")
         print(f"\tWater injection flow      : {self.w_water_injection:.4f} kg/s")
         if self.m_discard > 1.0e-9:

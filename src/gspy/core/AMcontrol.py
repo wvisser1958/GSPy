@@ -72,8 +72,8 @@ class TAMcontrol(TComponent):
         # set the input  points as the input data file row numbers (must be Point, value pair, value here = None)
         return [(point, None) for point in self.am_input["Point"]]
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # reset all map/health modifiers back to 1
             for hp in self.health_parameters:
                 setattr(hp.component, hp.attribute_name, hp.reference_value)
@@ -98,7 +98,7 @@ class TAMcontrol(TComponent):
         else:
             # set ambient conditions
             for ambientcondpar in self.ambient_parameters:
-                setattr(self.system.ambient, ambientcondpar, self.am_input.at[PointTime, ambientcondpar])
+                setattr(self.system.ambient, ambientcondpar, self.am_input.at[point_time, ambientcondpar])
 
             # set power setting
             psetcomp, psetpar = self.powersetting_comp_par
@@ -106,9 +106,9 @@ class TAMcontrol(TComponent):
             # ======================== AM Power setting control ========================
             # if self.powersettingcomppar[1] != 'Wf':
             if psetpar == 'Wf':
-                setattr(psetcomp, psetpar, self.am_input.at[PointTime, psetpar])
+                setattr(psetcomp, psetpar, self.am_input.at[point_time, psetpar])
             else:  # power setting determined by other parameter (see PostRun)
-                Wf_meas = self.am_input.at[PointTime, 'Wf']  # Wfmeas from input table used to normalize state_Wf
+                Wf_meas = self.am_input.at[point_time, 'Wf']  # Wfmeas from input table used to normalize state_Wf
                 Wf_state = self.system.states[self.istate_Wf]
                 setattr(psetcomp, 'Wf', Wf_meas * Wf_state)
 
@@ -125,8 +125,8 @@ class TAMcontrol(TComponent):
 
     # note that anything calculated in PostRun will not end up in the output_dict !
     # 2.1 Codex 2026-11-23 13:28 CET
-    # def PostRun(self, mode, PointTime):
-    #     # super().PostRun(Mode, PointTime)
+    # def PostRun(self, mode, point_time):
+    #     # super().PostRun(mode, point_time)
     #     if mode == 'DP':
     #         #  add states and errors at end of existing states and errors of system model
     #         #  save the 1st index
@@ -143,14 +143,14 @@ class TAMcontrol(TComponent):
     #     else:
     #         for i, mp in enumerate(self.measurement_parameters, start = 0):
     #             parname_measured = mp.parameter_name
-    #             parvalue_measured =  self.am_input.at[PointTime, parname_measured]
+    #             parvalue_measured =  self.am_input.at[point_time, parname_measured]
     #             parvalue_calculated = self.system.output_dict[f"{parname_measured}"]
     #             weight_factor = mp.weight
     #             self.system.errors[self.first_attribute_stateindex+i] =  (   weight_factor
     #                                                                       * (parvalue_calculated - parvalue_measured)
     #                                                                       / self.measpardesvalues[i])
 
-    def PostRun(self, mode, PointTime):
+    def PostRun(self, mode, point_time):
         if mode == 'DP':
             if len(self.health_parameters) != len(self.measurement_parameters):
                 raise ValueError(
@@ -184,14 +184,14 @@ class TAMcontrol(TComponent):
             strict=True,
         ):
             name = mp.parameter_name
-            measured = self.am_input.at[PointTime, name]
+            measured = self.am_input.at[point_time, name]
             calculated = self.system.output_dict[name]
             self.system.errors[error_index] = (
                 mp.weight * (calculated - measured) / design_value
             )
 
-    def PrintPerformance(self, Mode, PointTime):
-        if Mode == 'DP':
+    def PrintPerformance(self, mode, point_time):
+        if mode == 'DP':
             pass
         else:
             for i, hp in enumerate(self.health_parameters, start=0):

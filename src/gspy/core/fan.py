@@ -90,10 +90,10 @@ class TFan(TTurboComponent):
     def GetSlPrValues(self):
         return self.sl_pr_array
 
-    def Run(self, Mode, PointTime):
-        super().Run(Mode, PointTime)
+    def Run(self, mode, point_time):
+        super().Run(mode, point_time)
 
-        if Mode == 'DP':
+        if mode == 'DP':
             self.BPR = self.BPRdes
 
             # # create fs_out_duct ct.Quantity here
@@ -124,7 +124,7 @@ class TFan(TTurboComponent):
         self.W_gas_duct_BPR_design = self.fs_in.W_gas - self.W_gas_core_BPR_design
 
         # cross-flow due to BPR change (eq. 3-20)
-        if Mode == 'DP':
+        if mode == 'DP':
             self.W_crossflow = 0.0
         else:
             self.W_crossflow = self.fs_in.W * (self.BPR / (self.BPR + 1.0) - (self.BPRdes / (self.BPRdes + 1.0)))
@@ -147,7 +147,7 @@ class TFan(TTurboComponent):
 # self.fs_out.copy_from(self.fs_in, self.station_in, scale_W = self.W_gas_core_in_for_map/self.fs_in.W_gas)
 # self.fs_out_duct.copy_from(self.fs_in, self.station_in, scale_W = self.W_gas_duct_in_for_map/self.fs_in.W_gas)
 
-        if Mode == 'DP':
+        if mode == 'DP':
             # correct mass flow
             self.Wcdes_core_in = self.W_gas_core_in_for_map * fu.GetFlowCorrectionFactor(self.fs_in)
             self.map_core.ReadMapAndGetScaling(self.Ncdes, self.Wcdes_core_in, self.PRdes_core, self.Etades_core)
@@ -302,8 +302,8 @@ class TFan(TTurboComponent):
         self.system.gaspath_conditions[self.station_out_duct] = self.fs_out_duct
         return self.fs_out, self.fs_out_duct
 
-    def PrintPerformance(self, mode, PointTime):
-        super().PrintPerformance(mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tRotor speed  : {self.N:.0f} rpm")
         print(f"\tCorr Rotor speed : {self.Nc:.0f} rpm")
         if self.map_core != None:

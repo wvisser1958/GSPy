@@ -106,7 +106,7 @@ def main():
     # Texit input, Wf guess for 1500 K is 1.1 kg/s
     combustor = TCombustor(system=turbofan,                 # owning system model object
                             name='combustor',               # component name
-                            control_component = fuel_control,# fuel control component    # fuel control component setting fuel flow depending on OD / PointTime point
+                            control_component = fuel_control,# fuel control component    # fuel control component setting fuel flow depending on OD / point_time point
                             station_in=3,
                             station_out=4,                  # station nr in and out
                             Wfdes=1.1,                      # Design point (DP) fuel flow Wfdes

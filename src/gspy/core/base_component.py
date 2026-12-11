@@ -92,20 +92,20 @@ class TComponent(ABC):
         return f"_{self.name}"
 
     # 1.6
-    def PreRun(self, Mode, PointTime):
+    def PreRun(self, mode, point_time):
         # raise NotImplementedError("Subclass must implement Run abstract method")
-        # if Mode == 'DP':
+        # if mode == 'DP':
         #     pass
         # else:
         #     pass
         pass
 
     @abstractmethod
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         raise NotImplementedError("Subclass must implement Run abstract method")
 
     # note that anything calculated in PostRun will not end up in the output_dict !
-    def PostRun(self, Mode, PointTime):
+    def PostRun(self, mode, point_time):
         # raise NotImplementedError("Subclass must implement Run abstract method")
         pass
 
@@ -121,8 +121,8 @@ class TComponent(ABC):
                 Q += heatpath.calc_Q(fs_hx, inlet_or_outlet)
         return Q
 
-    def PrintPerformance(self, Mode, PointTime):
-        print(f"{self.name} ({Mode}) Point/Time:{PointTime}")
+    def PrintPerformance(self, mode, point_time):
+        print(f"{self.name} ({mode}) Point/Time:{point_time}")
         if self.heatpaths:
             for heatpath in self.heatpaths:
                 heatpath.PrintPerformance()

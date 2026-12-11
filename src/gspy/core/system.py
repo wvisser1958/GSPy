@@ -728,8 +728,8 @@ class TSystemModel:
         # v1.2 return number of succesfully calculated points
         return successcount
 
-    def PrintPerformance(self, mode, PointTime, is_final_output = False):
-        print(f"System performance ({mode}) Point/Time:{PointTime}")
+    def PrintPerformance(self, mode, point_time, is_final_output = False):
+        print(f"System performance ({mode}) Point/Time:{point_time}")
         print(f"\tFuel flow : {self.WF:.2f} kg/s")
         if is_final_output and (not math.isclose(self.FG, 0.0, abs_tol=self.F_is_zero_tolerance)) or (not math.isclose(self.RD, 0.0, abs_tol=self.F_is_zero_tolerance)) or self.output_thrust:
             self.output_thrust = True

@@ -40,7 +40,7 @@ class TShaftComponent(TComponent, ABC):
         super().__init__(**kwargs)
 
     @abstractmethod
-    def get_drive_shaft_power(self, Mode: str) -> float:
+    def get_drive_shaft_power(self, mode: str) -> float:
         """
         Return the power contribution applied to the drive shaft.
 
@@ -141,7 +141,7 @@ class TOneShaftComponent(TShaftComponent, ABC):
             else:  # use power demand from component
                 self.power_kw
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         # Get shaft by shaft_id
         self.drive_shaft = self.system.get_shaft(self.drive_shaft_id)
 
@@ -149,10 +149,10 @@ class TOneShaftComponent(TShaftComponent, ABC):
         self._resolve_control()
 
         # Determine the power demand from the control component if applicable
-        self._calculate_power_demand(Mode)
+        self._calculate_power_demand(mode)
 
         # Apply the shaft power contribution to the connected shaft
-        self.drive_shaft.PW_sum += self.get_drive_shaft_power(Mode)
+        self.drive_shaft.PW_sum += self.get_drive_shaft_power(mode)
 
         return
 
@@ -202,7 +202,7 @@ class TTwoShaftComponent(TShaftComponent, ABC):
                     f"'{self.name}' is not defined in the model file. Please define the driven shaft first."
                 )
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         """
         Base execution for two-shaft devices.
 

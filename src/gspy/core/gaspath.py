@@ -70,10 +70,10 @@ class TGaspath(TComponent):
                                               station_nr=self.station_out,
                                               enable_liquid_water=self.enable_liquid_water)
 
-    def Run(self, Mode, PointTime):
+    def Run(self, mode, point_time):
         self.fs_in = self.system.gaspath_conditions[self.station_in]
 
-        if Mode == 'DP':
+        if mode == 'DP':
             self.fs_in_des.copy_from(self.fs_in,
                                      new_station_nr = self.station_in)
 
@@ -82,12 +82,12 @@ class TGaspath(TComponent):
                               overrule_enable_liquid_water=self.enable_liquid_water)
 
         # if heathpaths, add Q
-        self.Add_Q_to_fs_in_q(Mode)
+        self.Add_Q_to_fs_in_q(mode)
 
         self.system.gaspath_conditions[self.station_out] = self.fs_out
         return self.fs_out
 
-    def Add_Q_to_fs_in_q(self, Mode):
+    def Add_Q_to_fs_in_q(self, mode):
         # Heat transfer with heat sink components
         if self.fs_in_q is None:
             # create fs_in_q
@@ -100,7 +100,7 @@ class TGaspath(TComponent):
             self.fs_in,
             new_station_nr = str(self.fs_in.station_nr) + '_hx'
         )
-        if Mode == 'DP':
+        if mode == 'DP':
             if self.fs_in_des_q is None:
                 # create fs_in_q
                 self.fs_in_des_q = TFlowState.create_empty(
@@ -130,8 +130,8 @@ class TGaspath(TComponent):
                 self.fs_out.P
             )
 
-    def PrintPerformance(self, Mode, PointTime):
-        super().PrintPerformance(Mode, PointTime)
+    def PrintPerformance(self, mode, point_time):
+        super().PrintPerformance(mode, point_time)
         print(f"\tInlet conditions:")
         print(f"\t\tMass flow  : {self.fs_in.W:.2f} kg/s")
         print(f"\t\tTemperature: {self.fs_in.T:.1f} K")

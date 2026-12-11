@@ -37,16 +37,16 @@ class TVG_Control(TComponent):
         self.inputvalue = inputvalue
         return self.outputvalue
 
-    def Run(self, Mode, PointTime):
-        if Mode == 'DP':
+    def Run(self, mode, point_time):
+        if mode == 'DP':
             # in case of DP control
             Return = self.DP_inputvalue
         else:
             pass
 
     #  1.1 WV
-    def AddOutputToDict(self, Mode):
-        if Mode == 'DP':
+    def AddOutputToDict(self, mode):
+        if mode == 'DP':
             fsys.output_dict["Control_input_"+self.name] = None
             fsys.output_dict["Control_output_"+self.name] = None
         else:
