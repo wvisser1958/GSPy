@@ -36,6 +36,10 @@ class TTurbine(TTurboComponent):
         # only call SetDPparameters in instantiable classes in init creator
         self.map = TTurbineMap(self, self.name + '_map', self.MapFileName, '', '', self.shaft_id, self.Ncmapdes, self.Betamapdes)
         self.CoolingFlows = CoolingFlows
+        # initialize cooling flow effects on turbine performance
+        self.dDHWcl = 0
+        self.W_cl_tot = 0
+        self.W_cl_eff = 0
 
     # 1.6 virtual method CreateMap will be called in ancestor TTurboComponent
     # for either single map or series of maps in case of variable geometry with multipe maps for example
