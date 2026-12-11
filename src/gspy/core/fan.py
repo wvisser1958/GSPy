@@ -365,9 +365,9 @@ class TFan(TTurboComponent):
         return units
 
     # override PlotMaps, to now plot the self.map_core and self.map_duct
-    def PlotMaps(self): # Plot performance in map(s)
+    def PlotMaps(self, prefix="", suffix=""): # Plot performance in map(s)
         if self.map_core != None:
-            self.map_core.PlotMap()
+            self.map_core.PlotMap(prefix=prefix, suffix=suffix)
             # 1.4
             # print(self.name + " core map with operating curve saved in " + self.map_core.map_figure_file_path)
             print(f"{self.name} map (dual) with operating curve saved in {self.map_core.map_figure_file_path}")
@@ -377,7 +377,7 @@ class TFan(TTurboComponent):
             print(f"{self.name} core map (dual) with operating curve saved in {self.map_core.map_figure_file_path}")
 
         if self.map_duct != None:
-            self.map_duct.PlotMap()
+            self.map_duct.PlotMap(prefix=prefix, suffix=suffix)
             # 1.4
             # print(self.name + " duct map with operating curve saved in " + self.map_duct.map_figure_file_path)
             print(f"{self.name} map (dual) with operating curve saved in {self.map_duct.map_figure_file_path}")

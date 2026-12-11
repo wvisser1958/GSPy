@@ -34,8 +34,8 @@ class TCompressorMap(TTurboMap):
         dummy_value, self.sl_wc_array, self.sl_pr_array = self.ReadNcBetaCrossTable(self.map_file, 'SURGE LINE')
         self.DefineInterpolationFunctions()
 
-    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end'):
-        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling)
+    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
+        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
 
         if use_scaled_map:
             self.compSlWcArrayValues = self.sl_wc_array * self.SFmap_Wc
@@ -90,10 +90,10 @@ class TCompressorMap(TTurboMap):
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
 
-        self.map_figure.savefig(self.map_figure_file_path)
+        self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 
-    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end'):
-        super().PlotDualMap(eta_name, use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling)
+    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
+        super().PlotDualMap(eta_name, use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
 
         # Plot Wc-Eta top subplot
         for index, NcValue in enumerate(self.NcArrayValues):
@@ -152,4 +152,4 @@ class TCompressorMap(TTurboMap):
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
         # self.dual_map_figure.tight_layout()
-        self.dual_map_figure.savefig(self.map_figure_file_path)
+        self.dual_map_figure.savefig(self.get_map_figure_file_path(prefix, suffix, dual=True))

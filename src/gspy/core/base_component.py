@@ -109,9 +109,9 @@ class TComponent(ABC):
         # raise NotImplementedError("Subclass must implement Run abstract method")
         pass
 
-    def PlotMaps(self): # Plot performance in map(s)
+    def PlotMaps(self, prefix="", suffix=""): # Plot performance in map(s)
         if self.map != None:
-            self.map.PlotMap()
+            self.map.PlotMap(prefix=prefix, suffix=suffix)
             print(f"{self.name} map with operating curve saved in {self.map.map_figure_file_path}")
 
     def CalculateHeatTransfer(self, fs_hx, inlet_or_outlet):

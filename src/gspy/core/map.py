@@ -59,10 +59,19 @@ class TMap:
         # # 1.4
         # # self.map_figure_file_path = output_dir + self.name + '.jpg'
         self.map_figure_dir_path = self.host_component.system.output_dir_path
-        self.map_figure_file_path = self.host_component.system.output_dir_path / (self.name + ".jpg")
+        # 2.1 self.map_figure_file_path = self.host_component.system.output_dir_path / (self.name + ".jpg")
         # # Create the directory if it doesn't exist
         # if not os.path.isdir(output_dir):
         #     os.makedirs(output_dir)
+
+    def get_map_figure_file_path(self, prefix="", suffix="", dual=False):
+        """Build the plot filename at the time it is requested."""
+        stem = f"{prefix}{self.name}{'_dual' if dual else ''}{suffix}"
+        return self.map_figure_dir_path / f"{stem}.jpg"
+
+    @property
+    def map_figure_file_path(self):
+        return self.get_map_figure_file_path()
 
     @property
     def simresultstable(self):
@@ -86,7 +95,7 @@ class TMap:
             print(f"Map file '{self.map_dir_path / filename}' does not exist.")
 
     # Map plotting routine
-    def PlotMap(self):
+    def PlotMap(self, prefix="", suffix=""):
         # Note; images are plotted in an output folder, if you use Windows, mind that a Windows Explorer feature treats this folder
         #       as a pictures folder, this means is doesnt update the cahnged date when images are overwritten!
         #       https://stackoverflow.com/questions/49039581/matplotlib-savefig-will-not-overwrite-old-files

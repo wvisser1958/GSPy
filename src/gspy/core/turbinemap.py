@@ -61,8 +61,8 @@ class TTurbineMap(TTurboMap):
         # self.get_map_pr = RegularGridInterpolator((self.nc_values, self.beta_values), self.pr_array, bounds_error=False, fill_value=None)
         self.DefineInterpolationFunctions()
 
-    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end'):
-        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling)
+    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
+        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
 
         if self.LegacyMap:
             # Plot Wc-PR
@@ -137,10 +137,10 @@ class TTurbineMap(TTurboMap):
                     include_design_point=do_plot_design_point,
                     include_off_design=do_plot_series)
 
-        self.map_figure.savefig(self.map_figure_file_path)
+        self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 
-    def PlotDualMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end'):
-        super().PlotDualMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling)
+    def PlotDualMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
+        super().PlotDualMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
 
         # Plot Pr-Eta top subplot
         for index, NcValue in enumerate(self.NcArrayValues):
@@ -198,4 +198,4 @@ class TTurbineMap(TTurboMap):
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
         # self.dual_map_figure.tight_layout()
-        self.dual_map_figure.savefig(self.map_figure_file_path)
+        self.dual_map_figure.savefig(self.get_map_figure_file_path(prefix, suffix, dual=True))

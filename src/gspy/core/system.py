@@ -1150,7 +1150,8 @@ class TSystemModel:
             "x-4y plot saved in " + jpg_filename
         )
 
-    def PlotMaps(self):
+    def PlotMaps(self, prefix="", suffix=""):
         self.prepare_output_table()
+
         for comp in self.component_run_list:
-           comp.PlotMaps()
+            comp.PlotMaps(prefix=prefix, suffix=suffix)

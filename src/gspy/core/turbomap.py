@@ -309,8 +309,8 @@ class TTurboMap(TMap):
             self.EtaArrayValues = self.eta_array
 
     # Map plotting routine
-    def PlotMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True):
-        super().PlotMap()
+    def PlotMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix=""):
+        super().PlotMap(prefix=prefix, suffix=suffix)
         # Set map title
         map_title = self.name
 
@@ -327,7 +327,7 @@ class TTurboMap(TMap):
     # This plot consists of two subplots
     #  1.5 new eta_name parameter so we can also plot fan maps
     # def PlotDualMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True):
-    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True):
+    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix=""):
         # Store plot under a different name, override map file name
         # reuse the map_figure_file_path and map size class parameters
         # 1.4
@@ -335,7 +335,8 @@ class TTurboMap(TMap):
         # 1.6.0.3 reverted
         # self.map_figure_file_path = self.out fu.output_dir_path / (self.name + '_dual' + '.jpg')
         # override default
-        self.map_figure_file_path = self.map_figure_dir_path / (self.name + '_dual' + '.jpg')
+        # 2.1 Dual-map filename is generated when saving the figure.
+        # self.map_figure_file_path = self.map_figure_dir_path / (self.name + '_dual' + '.jpg')
 
         # Create the subplot graph for a split turbomachinary plot
         self.dual_map_figure, (self.main_plot_axis, self.secondary_plot_axis) = plt.subplots(
