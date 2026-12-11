@@ -373,7 +373,7 @@ class TFan(TTurboComponent):
             print(f"{self.name} map (dual) with operating curve saved in {self.map_core.map_figure_file_path}")
 
             # 1.5
-            self.map_core.PlotDualMap('Eta_is_core_')
+            self.map_core.PlotDualMap('Eta_is_core_',prefix=prefix, suffix=suffix)
             print(f"{self.name} core map (dual) with operating curve saved in {self.map_core.map_figure_file_path}")
 
         if self.map_duct != None:
@@ -383,5 +383,5 @@ class TFan(TTurboComponent):
             print(f"{self.name} map (dual) with operating curve saved in {self.map_duct.map_figure_file_path}")
 
             # 1.5
-            self.map_duct.PlotDualMap('Eta_is_duct_')
+            self.map_duct.PlotDualMap('Eta_is_duct_',prefix=prefix, suffix=suffix)
             print(f"{self.name} duct map (dual) with operating curve saved in {self.map_duct.map_figure_file_path}")
