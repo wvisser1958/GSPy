@@ -30,6 +30,8 @@ from gspy.core.heatsink import THeatsink
 from gspy.core.base_component import TComponent
 from gspy.core.shaft_component import TShaftComponent
 from gspy.core.constants import OUTPUT_BREAK_ROW
+# ???
+from scipy.optimize import OptimizeResult
 
 DEFAULT_YAML = "jetsurf.yaml"
 DEFAULT_VERBOSE = True
@@ -636,6 +638,7 @@ class TSystemModel:
                         'jac_options': {'rdiff': 1e-4},
                     },
                 )
+
                 if not solution.success:
                     raise RuntimeError(f"DP target solve failed: {solution.message}")
 
@@ -683,12 +686,59 @@ class TSystemModel:
                 "Must run a successful design-point simulation before running off-design."
             )
 
+        def newton_solver(residuals, x0, tol, maxiter, h=1e-5):
+            x = x0.copy()
+
+            for iteration in range(maxiter + 1):
+                f = residuals(x).copy()
+                rmax = np.max(np.abs(f))
+
+                if rmax <= tol:
+                    return OptimizeResult(
+                        x=x,
+                        fun=f,
+                        success=True,
+                        nit=iteration,
+                        message="Newton convergence achieved."
+                    )
+
+                if iteration == maxiter:
+                    break
+
+                n = len(x)
+                J = np.zeros((len(f), n))
+
+                for i in range(n):
+                    xp = x.copy()
+                    xm = x.copy()
+
+                    xp[i] += h
+                    xm[i] -= h
+
+                    fp = residuals(xp).copy()
+                    fm = residuals(xm).copy()
+
+                    J[:, i] = (fp - fm) / (2 * h)
+
+                dx = np.linalg.solve(J, -f)
+                x += dx
+
+            return OptimizeResult(
+                x=x,
+                fun=f,
+                success=False,
+                nit=iteration,
+                message="Maximum Newton iterations reached."
+            )
+
         def residuals(states):
             # residuals will return residuals of system conservation equations, schedules, limiters etc.
             # the residuals are the errors returned by Do_Run
             # 2.1
-            errors = self.Do_Run('OD', point_time, states)
-            return errors
+            # errors = self.Do_Run('OD', point_time, states)
+            # return errors
+            # Return an independent residual vector to the numerical solver (copy of the errors array) to avoid overwriting the internal state of the system model.:
+            return self.Do_Run('OD', point_time, states).copy()
 
         # 2.1 Codex 2026-11-23 22:09 CET
         # if self.states.size != len(self.state_names):
@@ -717,38 +767,69 @@ class TSystemModel:
                 # solution returns the residual errors after conversion (shoudl be within the tolerance 'tol')
                 self.Run_count = 0
                 rmax = 0
+
                 try:
                     def find_solution(high_gas_fidelity):
+                        nonlocal rmax, solution
+                        rmax = 0.0
+                        solution = None
+
                         self.high_gas_fidelity = high_gas_fidelity
 
-                        solution = root(residuals,
-                                        self.states,
-                                        method = 'krylov',
-                                        # tol=self.error_tolerance,
-                                        # options={'maxiter': maxiter})
-                                            options={
-                                                    'maxiter': maxiter,
-                                                    'fatol': self.error_tolerance,     # absolute residual target
-                                                    #  slowing things down:
-                                                    # 'xatol': 1e-12,                  # avoid premature "small step" success
-                                                    # note that at the initial pass of residuals, we get a warning:
-                                                    # "invalid value encountered in scalar divide", which is benign
-                                                    'jac_options' :{
-                                                        'rdiff': 1e-4,   # larger relative perturbation step
-                                                    }
-                                                    }
-                                        )
-                        r = residuals(solution.x)
-                        rmax = np.max(np.abs(r))
-                        if rmax > self.error_tolerance:
-                            raise RuntimeError(f"{self.get_error_text(self.false_convergence_error)}: residual {rmax}, high_gas_fidelity {high_gas_fidelity}")
+                        # solution = root(residuals,
+                        #                 #  ????
+                        #                 # self.states,
+                        #                 self.states.copy(),
+                        #                 method = 'krylov',
+                        #                 # tol=self.error_tolerance,
+                        #                 # options={'maxiter': maxiter})
+                        #                     options={
+                        #                             'maxiter': maxiter,
+                        #                             'fatol': self.error_tolerance,     # absolute residual target
+                        #                             #  slowing things down:
+                        #                             # 'xatol': 1e-12,                  # avoid premature "small step" success
+                        #                             # note that at the initial pass of residuals, we get a warning:
+                        #                             # "invalid value encountered in scalar divide", which is benign
+                        #                             'line_search': None,
+                        #                             'jac_options' :{
+                        #                                 # 'rdiff': 1e-4,   # larger relative perturbation step
+                        #                                 'rdiff': 1e-4,
+                        #                                 'method': 'gmres',
+                        #                             }
+                        #                             }
+                        # solution = root(
+                        #     residuals,
+                        #     self.states.copy(),
+                        #     method='hybr',
+                        #     options={
+                        #         'maxfev': 500,
+                        #         'xtol': 1e-8,
+                        #         'eps': 1e-8,
+                        #     }
+                        #                 )
+
+                        solution = newton_solver(
+                            residuals,
+                            self.states,
+                            tol=self.error_tolerance,
+                            maxiter=maxiter
+                        )
+
                         return solution
+
+                        # r = residuals(solution.x)
+                        # rmax = np.max(np.abs(r))
+                        # if rmax > self.error_tolerance:
+                        #     raise RuntimeError(f"{self.get_error_text(self.false_convergence_error)}: residual {rmax}, high_gas_fidelity {high_gas_fidelity}")
+                        # return solution
 
                     # iterate towards solution without time consuming calculations (e.g. Cantera chemical equilibrium)
                     solution = find_solution(high_gas_fidelity = False)
                     if solution.success:
                         # now iterate to precise high gas fidelity solution
-                        self.states = solution.x
+                        # ????
+                        # self.states = solution.x
+                        self.states[:] = solution.x
                         solution = find_solution(high_gas_fidelity = True)
 
                     self.Do_Output('OD', point_time, self.no_error if solution.success else self.convergence_error)
@@ -758,14 +839,25 @@ class TSystemModel:
                     else:
                         failedcount = failedcount + 1
                         print(f"Could not find a solution for point {point_time} with max {maxiter} iterations")
+
                 except Exception as e:
                     if rmax > self.error_tolerance:
                         error_index = self.false_convergence_error
                     else:
                         error_index = self.exception_error
+
                     self.Do_Output('OD', point_time, error_index)
-                    failedcount = failedcount + 1
+                    failedcount += 1
+
                     print(f"OD simulation: Error at point {point_time}: {e}")
+
+                    if solution is not None:
+                        print("Success:", solution.success)
+                        print("Message:", solution.message)
+                        print("Solver residual:", np.max(np.abs(solution.fun)))
+
+                    print("GSPy residual:", np.max(np.abs(self.errors)))
+
                     if not self.continue_next_OD_point_on_error:
                         break
 
