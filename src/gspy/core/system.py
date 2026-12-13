@@ -686,7 +686,9 @@ class TSystemModel:
                 "Must run a successful design-point simulation before running off-design."
             )
 
-        def newton_solver(residuals, x0, tol, maxiter, h=1e-5):
+        def newton_solver(residuals, x0, tol, maxiter,
+                        h=1e-5, jacobian_method='forward'):
+
             x = x0.copy()
 
             for iteration in range(maxiter + 1):
@@ -709,16 +711,28 @@ class TSystemModel:
                 J = np.zeros((len(f), n))
 
                 for i in range(n):
-                    xp = x.copy()
-                    xm = x.copy()
 
-                    xp[i] += h
-                    xm[i] -= h
+                    if jacobian_method in ('forward', 'central'):
+                        xp = x.copy()
+                        xp[i] += h
+                        fp = residuals(xp).copy()
 
-                    fp = residuals(xp).copy()
-                    fm = residuals(xm).copy()
+                    if jacobian_method in ('backward', 'central'):
+                        xm = x.copy()
+                        xm[i] -= h
+                        fm = residuals(xm).copy()
 
-                    J[:, i] = (fp - fm) / (2 * h)
+                    if jacobian_method == 'forward':
+                        J[:, i] = (fp - f) / h
+
+                    elif jacobian_method == 'backward':
+                        J[:, i] = (f - fm) / h
+
+                    elif jacobian_method == 'central':
+                        J[:, i] = (fp - fm) / (2 * h)
+
+                    else:
+                        raise ValueError("Invalid Jacobian method.")
 
                 dx = np.linalg.solve(J, -f)
                 x += dx
@@ -738,7 +752,12 @@ class TSystemModel:
             # errors = self.Do_Run('OD', point_time, states)
             # return errors
             # Return an independent residual vector to the numerical solver (copy of the errors array) to avoid overwriting the internal state of the system model.:
+
+            #  ?
             return self.Do_Run('OD', point_time, states).copy()
+            # e = self.Do_Run('OD', point_time, states)
+            # e = self.Do_Run('OD', point_time, states).copy()
+            # return e
 
         # 2.1 Codex 2026-11-23 22:09 CET
         # if self.states.size != len(self.state_names):
@@ -795,8 +814,10 @@ class TSystemModel:
                         #                                 # 'rdiff': 1e-4,   # larger relative perturbation step
                         #                                 'rdiff': 1e-4,
                         #                                 'method': 'gmres',
+                        #                                 }
                         #                             }
-                        #                             }
+                        # )
+
                         # solution = root(
                         #     residuals,
                         #     self.states.copy(),
@@ -832,7 +853,7 @@ class TSystemModel:
                         self.states[:] = solution.x
                         solution = find_solution(high_gas_fidelity = True)
 
-                    self.Do_Output('OD', point_time, self.no_error if solution.success else self.convergence_error)
+                    self.Do_Output('OD', point_time, self.no_error if solution.success else self.no_convergence_error)
 
                     if solution.success:
                         successcount = successcount + 1

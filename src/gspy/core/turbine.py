@@ -254,11 +254,13 @@ class TTurbine(TTurboComponent):
             self.Wc, self.PR, self.Eta = self.map.GetScaledMapPerformance(self.Nc, self.system.states[self.istate_beta])
             # get Wmap according to map Wc and flow correction factor for current inlet conditions
             Wmap = self.Wc / fu.GetFlowCorrectionFactor(self.fs_in)
-            # Wmap includes the fraction of the total cooling flow assigned to consume flow cross area (map characteristic)
-            # according to cooling flow W_tur_eff_fraction values
-            # this must be subtracted from Wmap to get the actual flow through the turbine W_in, which must equal the incoming flow fs_in.W
-            # see self.system.errors[self.ierror_wc ] equation code below
-            W_in = Wmap - self.W_cl_eff
+
+            #  BUG: W_cl_eff can only be used after cooling flow effects have been calculated, which is done in CalcCoolingFlowEffects() below
+            # # Wmap includes the fraction of the total cooling flow assigned to consume flow cross area (map characteristic)
+            # # according to cooling flow W_tur_eff_fraction values
+            # # this must be subtracted from Wmap to get the actual flow through the turbine W_in, which must equal the incoming flow fs_in.W
+            # # see self.system.errors[self.ierror_wc ] equation code below
+            # W_in = Wmap - self.W_cl_eff
 
             # 2.1
             # 1.6.0.8 renaming: gross power excl. mech. losses = DHW (added), mechanical power output = PW
@@ -278,6 +280,12 @@ class TTurbine(TTurboComponent):
                 # 1.6.0.8 renaming: gross power excl. mech. losses = DHW (added), mechanical power output = PW
                 # self.PW = self.PW + self.dPWcl
                 self.DHW = self.DHW + self.dDHWcl
+
+            # Wmap includes the fraction of the total cooling flow assigned to consume flow cross area (map characteristic)
+            # according to cooling flow W_tur_eff_fraction values
+            # this must be subtracted from Wmap to get the actual flow through the turbine W_in, which must equal the incoming flow fs_in.W
+            # see self.system.errors[self.ierror_wc ] equation code below
+            W_in = Wmap - self.W_cl_eff
 
             # 2.1 calculate flow error residual for mass flow rate conservation, including cooling flow effects
             # this means Wmap (total flow according to map), minus the part from the cooling flow must equal the actual incoming flow fs_in.W
