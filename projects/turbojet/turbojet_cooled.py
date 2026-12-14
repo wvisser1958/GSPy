@@ -215,6 +215,9 @@ def main():
 
     # turbojet.error_tolerance = 0.0001   # default iteration equation relative residual tolerance, adjust when needed
 
+    # use newton raphson solver for the system model, Krylov works as well, but this is just to demonstrate the option to use different solvers for the system model
+    turbojet.SetDefaultNewtonRaphsonSolver()
+
     # run the system model Design Point (DP) calculation
     turbojet.mode = 'DP'
     print("Design point (DP) results")
