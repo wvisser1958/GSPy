@@ -433,19 +433,25 @@ class TSystemModel:
     def debug_states_errors(self):
         """Return aligned states and errors for inspection in the debugger."""
 
-        nw = 25  # Name column width
+        # nw = 25  # Name column width
         vw = 13  # Value column width
+        nws =nwe = 0 # Init column widths to 0, will be set to max width of name and value columns
+
+        for d in self.states_metadata:
+            nws = max(nws, len(d["owner"].name)+len(d["descr"])+1)
+        for d in self.errors_metadata:
+            nwe = max(nwe, len(d["owner"].name)+len(d["descr"])+1)
 
         return [
-            f"{'State':<{nw}} {'Value':>{vw}}   "
-            f"{'Error':<{nw}} {'Residual':>{vw}}",
+            f"{'State':<{nws}} {'Value':>{vw}}   "
+            f"{'Error':<{nwe}} {'Residual':>{vw}}",
 
-            f"{'-'*nw} {'-'*vw}   {'-'*nw} {'-'*vw}",
+            f"{'-'*nws} {'-'*vw}   {'-'*nwe} {'-'*vw}",
 
             *[
-                f"{ns['owner'].name + '.' + ns['descr']:<{nw}} "
+                f"{ns['owner'].name + '.' + ns['descr']:<{nws}} "
                 f"{vs:{vw}.6g}   "
-                f"{ne['owner'].name + '.' + ne['descr']:<{nw}} "
+                f"{ne['owner'].name + '.' + ne['descr']:<{nwe}} "
                 f"{ve:{vw}.6g}"
                 for ns, vs, ne, ve in zip(
                     self.states_metadata,
@@ -719,6 +725,10 @@ class TSystemModel:
         self.descr = descr
         self.high_gas_fidelity = True
         self.Run_count = 0
+        # define output units
+        for comp in self.component_run_list:
+            self.output_units_dict.update(comp.get_output_units())
+        self.output_units_dict.update(self.get_output_units())
 
         try:
             # Heat sinks add a design-point heat-balance equation.
@@ -1023,10 +1033,11 @@ class TSystemModel:
     #     self.vprint("output saved in "+outputcsvfilename)
 
     def OutputToCSV(self):
-        # define output units
-        for comp in self.component_run_list:
-            self.output_units_dict.update(comp.get_output_units())
-        self.output_units_dict.update(self.get_output_units())
+        # 2.1 Already done at design point
+        # # define output units
+        # for comp in self.component_run_list:
+        #     self.output_units_dict.update(comp.get_output_units())
+        # self.output_units_dict.update(self.get_output_units())
 
         os.makedirs(self.output_dir_path, exist_ok=True)
         outputcsvfilename = os.path.join(
