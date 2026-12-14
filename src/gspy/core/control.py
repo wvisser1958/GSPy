@@ -162,8 +162,12 @@ class TControl(TComponent):
             # Set description of the control for output table
             # 2.1 if (self.system.descr is None) and (self.OD_controlled_parameter_name is not None):
             # Update the Description if there is no description yet or if the control is controlling a parameter (OD_controlled_parameter_name is not None)
-            if (self.system.descr is None) or (self.OD_controlled_parameter_name is not None):
-                self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + format_value(point_time_input_value, decimals=self.decimal_format)
+            if (self.system.descr is None) or ("Control: " + self.name + ", " in self.system.descr):
+                # create a message for the output table, describing the control and its input value
+                if  (self.OD_controlled_parameter_name is not None):
+                    self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + format_value(point_time_input_value, decimals=self.decimal_format)
+                else:
+                    self.system.descr = "Control: " + self.name + ", input = " + format_value(point_time_input_value, decimals=self.decimal_format)
 
             # # if not((self.OD_end_value == None) or (self.OD_point_step_value == None)):
             #     #  2.1
