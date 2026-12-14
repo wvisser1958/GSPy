@@ -429,19 +429,25 @@ class TSystemModel:
     def debug_states_errors(self):
         """Return aligned states and errors for inspection in the debugger."""
 
-        nw = 25  # Name column width
+        # nw = 25  # Name column width
         vw = 13  # Value column width
+        nws =nwe = 0 # Init column widths to 0, will be set to max width of name and value columns
+
+        for d in self.states_metadata:
+            nws = max(nws, len(d["owner"].name)+len(d["descr"])+1)
+        for d in self.errors_metadata:
+            nwe = max(nwe, len(d["owner"].name)+len(d["descr"])+1)
 
         return [
-            f"{'State':<{nw}} {'Value':>{vw}}   "
-            f"{'Error':<{nw}} {'Residual':>{vw}}",
+            f"{'State':<{nws}} {'Value':>{vw}}   "
+            f"{'Error':<{nwe}} {'Residual':>{vw}}",
 
-            f"{'-'*nw} {'-'*vw}   {'-'*nw} {'-'*vw}",
+            f"{'-'*nws} {'-'*vw}   {'-'*nwe} {'-'*vw}",
 
             *[
-                f"{ns['owner'].name + '.' + ns['descr']:<{nw}} "
+                f"{ns['owner'].name + '.' + ns['descr']:<{nws}} "
                 f"{vs:{vw}.6g}   "
-                f"{ne['owner'].name + '.' + ne['descr']:<{nw}} "
+                f"{ne['owner'].name + '.' + ne['descr']:<{nwe}} "
                 f"{ve:{vw}.6g}"
                 for ns, vs, ne, ve in zip(
                     self.states_metadata,
