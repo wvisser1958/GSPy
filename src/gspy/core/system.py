@@ -30,6 +30,8 @@ from gspy.core.heatsink import THeatsink
 from gspy.core.base_component import TComponent
 from gspy.core.shaft_component import TShaftComponent
 from gspy.core.constants import OUTPUT_BREAK_ROW
+# ???
+from scipy.optimize import OptimizeResult
 
 DEFAULT_YAML = "jetsurf.yaml"
 DEFAULT_VERBOSE = True
@@ -187,8 +189,6 @@ class TSystemModel:
         self.input_points = np.array([], dtype=float)
         # self.points_output_interval = 1
 
-        # self.states = np.array([], dtype=float)
-        # self.errors = np.array([], dtype=float)
         self.reset_states_and_errors()
 
         # system performance, in this case a gs turbine
@@ -298,102 +298,155 @@ class TSystemModel:
     def get_gaspathcomponent_object_inlet_stationnr(self, astationnr):
         return next((obj for obj in self.component_run_list if (isinstance(obj, TGaspath)) and (obj.station_in == astationnr)), None)
 
+    # states and errors management
+    # ****************************
     def reset_states_and_errors(self):
-        # global states, errors
         self.states = np.array([], dtype=float)
-        self.state_names = []
         self.errors = np.array([], dtype=float)
-        self.error_names = []
+
+        self.states_metadata = []
+        self.errors_metadata = []
+
         for shaft in self.shaft_list:
             shaft.istate = None
 
-    # 2.1 def add_state(self, state_name, initial_value):
-    def add_state(self, state_object, state_name, initial_value):
-
-        if isinstance(state_object, TComponent):
-            state_object_name = state_object.name
-        elif isinstance(state_object, TSystemModel):
-            state_object_name = state_object.model_name
-        else:
-            raise TypeError(
-                f"Unsupported state object type: {type(state_object).__name__}"
-            )
-
+    def add_state(self, owner, description, initial_value):
         self.states = np.append(self.states, initial_value)
 
-        self.state_names.append({
-            "component_name": state_object_name,
-            "parameter_name": state_name
+        self.states_metadata.append({
+            "owner": owner,
+            "descr": description,
+            "initial_value": initial_value
         })
 
         return len(self.states) - 1
 
-    # 2.1 def add_error(self, error_name, initial_value):
-    def add_error(self, error_object, error_name, initial_value):
-
-        if isinstance(error_object, TComponent):
-            error_object_name = error_object.name
-        elif isinstance(error_object, TSystemModel):
-            error_object_name = error_object.model_name
-        else:
-            raise TypeError(
-                f"Unsupported error object type: {type(error_object).__name__}"
-            )
-
+    def add_error(self, owner, description, initial_value):
         self.errors = np.append(self.errors, initial_value)
 
-        self.error_names.append({
-            "component_name": error_object_name,
-            "parameter_name": error_name
+        self.errors_metadata.append({
+            "owner": owner,
+            "descr": description
         })
 
         return len(self.errors) - 1
 
-    # def reinit_states_and_errors(self):
-    #     # global states, errors
-    #     for state in self.states:
-    #         state = 1
-    #     for error in self.errors:
-    #         error = 0
     def reinit_states_and_errors(self):
-        self.states[:] = 1
-        self.errors[:] = 0
+        self.states[:] = [
+            info["initial_value"] for info in self.states_metadata
+        ]
+        self.errors[:] = 0.0
 
-    # use debug_states property to get states as dictionaries for easier inspection in the Watch window of the debugger
+    def get_state_info(self, i):
+        return {
+            **self.states_metadata[i],
+            "value": self.states[i]
+        }
+
+    def get_error_info(self, i):
+        return {
+            **self.errors_metadata[i],
+            "value": self.errors[i]
+        }
+
     @property
-    def debug_states(self):
-        """Return formatted states for inspection in the debugger Watch window."""
+    def states_info(self):
         return [
-            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
-            for n, v in zip(self.state_names, self.states, strict=True)
+            f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
+            for info, value in zip(
+                self.states_metadata, self.states, strict=True
+            )
         ]
 
-    # use debug_errors property to get errors as dictionaries for easier inspection in the Watch window of the debugger
     @property
-    def debug_errors(self):
-        """Return formatted errors for inspection in the debugger Watch window."""
+    def errors_info(self):
         return [
-            f"{n['component_name'] + '.' + n['parameter_name']:<40} = {v:9.6g}"
-            for n, v in zip(self.error_names, self.errors, strict=True)
+            f"{info['owner'].name + '.' + info['descr']:<25} {value:9.6g}"
+            for info, value in zip(
+                self.errors_metadata, self.errors, strict=True
+            )
         ]
+
+    def vprint_states_and_errors_check(self):
+        self.vprint(f"Nr. of state variables: {len(self.states)}\nNr. of error equations: {len(self.errors)}")
+        if len(self.states) != len(self.errors):
+            raise ValueError("number of error equations must equal number of state variables")
+
+    def list_states_and_errors(self):
+        """Return aligned Markdown tables of system states and errors."""
+
+        def format_table(title, entries):
+
+            # Extract component and parameter names
+            rows = [
+                (
+                    str(entry["component_name"]).replace("|", r"\|"),
+                    str(entry["parameter_name"]).replace("|", r"\|")
+                )
+                for entry in entries
+            ]
+
+            # Determine column widths
+            index_width = max(5, len(str(len(rows) - 1)))
+            component_width = max(
+                9, *(len(component) for component, _ in rows)
+            )
+            name_width = max(
+                4, *(len(name) for _, name in rows)
+            )
+
+            # Model-specific title
+            title = self.model_name.upper() + " " + title
+
+            # Markdown table header
+            lines = [
+                f"### {title}",
+                f"| {'Index':>{index_width}} | "
+                f"{'Component':<{component_width}} | "
+                f"{'Name':<{name_width}} |",
+                f"|{'-' * (index_width + 1)}:|"
+                f"{'-' * (component_width + 2)}|"
+                f"{'-' * (name_width + 2)}|",
+            ]
+
+            # Table rows
+            for i, (component, name) in enumerate(rows):
+                lines.append(
+                    f"| {i:>{index_width}} | "
+                    f"{component:<{component_width}} | "
+                    f"{name:<{name_width}} |"
+                )
+
+            return "\n".join(lines)
+
+        states_table = format_table("States", self.state_names)
+        errors_table = format_table("Errors", self.error_names)
+
+        return states_table + "\n\n" + errors_table
 
     # combined: use debug_errors_states property
     @property
     def debug_states_errors(self):
         """Return aligned states and errors for inspection in the debugger."""
 
+        nw = 25  # Name column width
+        vw = 13  # Value column width
+
         return [
-            f"{'State':<40} {'Value':>9} {'Error':<40} {'Residual':>9}",
-            f"{'-'*40} {'-'*9} {'-'*40} {'-'*9}",
+            f"{'State':<{nw}} {'Value':>{vw}}   "
+            f"{'Error':<{nw}} {'Residual':>{vw}}",
+
+            f"{'-'*nw} {'-'*vw}   {'-'*nw} {'-'*vw}",
+
             *[
-                f"{ns['component_name'] + '.' + ns['parameter_name']:<40} "
-                f"= {vs:9.6g} "
-                f"{ne['component_name'] + '.' + ne['parameter_name']:<40} "
-                f"= {ve:9.6g}"
+                f"{ns['owner'].name + '.' + ns['descr']:<{nw}} "
+                f"{vs:{vw}.6g}   "
+                f"{ne['owner'].name + '.' + ne['descr']:<{nw}} "
+                f"{ve:{vw}.6g}"
                 for ns, vs, ne, ve in zip(
-                    self.state_names,
+                    self.states_metadata,
                     self.states,
-                    self.error_names,
+                    self.errors_metadata,
                     self.errors,
                     strict=True,
                 )
@@ -585,6 +638,7 @@ class TSystemModel:
                         'jac_options': {'rdiff': 1e-4},
                     },
                 )
+
                 if not solution.success:
                     raise RuntimeError(f"DP target solve failed: {solution.message}")
 
@@ -632,18 +686,84 @@ class TSystemModel:
                 "Must run a successful design-point simulation before running off-design."
             )
 
+        def newton_solver(residuals, x0, tol, maxiter,
+                        h=1e-5, jacobian_method='forward'):
+
+            x = x0.copy()
+
+            for iteration in range(maxiter + 1):
+                f = residuals(x).copy()
+                rmax = np.max(np.abs(f))
+
+                if rmax <= tol:
+                    return OptimizeResult(
+                        x=x,
+                        fun=f,
+                        success=True,
+                        nit=iteration,
+                        message="Newton convergence achieved."
+                    )
+
+                if iteration == maxiter:
+                    break
+
+                n = len(x)
+                J = np.zeros((len(f), n))
+
+                for i in range(n):
+
+                    if jacobian_method in ('forward', 'central'):
+                        xp = x.copy()
+                        xp[i] += h
+                        fp = residuals(xp).copy()
+
+                    if jacobian_method in ('backward', 'central'):
+                        xm = x.copy()
+                        xm[i] -= h
+                        fm = residuals(xm).copy()
+
+                    if jacobian_method == 'forward':
+                        J[:, i] = (fp - f) / h
+
+                    elif jacobian_method == 'backward':
+                        J[:, i] = (f - fm) / h
+
+                    elif jacobian_method == 'central':
+                        J[:, i] = (fp - fm) / (2 * h)
+
+                    else:
+                        raise ValueError("Invalid Jacobian method.")
+
+                dx = np.linalg.solve(J, -f)
+                x += dx
+
+            return OptimizeResult(
+                x=x,
+                fun=f,
+                success=False,
+                nit=iteration,
+                message="Maximum Newton iterations reached."
+            )
+
         def residuals(states):
             # residuals will return residuals of system conservation equations, schedules, limiters etc.
             # the residuals are the errors returned by Do_Run
             # 2.1
-            errors = self.Do_Run('OD', point_time, states)
-            return errors
+            # errors = self.Do_Run('OD', point_time, states)
+            # return errors
+            # Return an independent residual vector to the numerical solver (copy of the errors array) to avoid overwriting the internal state of the system model.:
+
+            #  ?
+            return self.Do_Run('OD', point_time, states).copy()
+            # e = self.Do_Run('OD', point_time, states)
+            # e = self.Do_Run('OD', point_time, states).copy()
+            # return e
 
         # 2.1 Codex 2026-11-23 22:09 CET
-        if self.states.size != len(self.state_names):
-            raise RuntimeError("OD state values and names have different counts.")
-        if self.errors.size != len(self.error_names):
-            raise RuntimeError("OD residual values and names have different counts.")
+        # if self.states.size != len(self.state_names):
+        #     raise RuntimeError("OD state values and names have different counts.")
+        # if self.errors.size != len(self.error_names):
+        #     raise RuntimeError("OD residual values and names have different counts.")
         if self.states.size != self.errors.size:
             raise RuntimeError(
                 f"OD solve has {self.states.size} states and "
@@ -666,55 +786,99 @@ class TSystemModel:
                 # solution returns the residual errors after conversion (shoudl be within the tolerance 'tol')
                 self.Run_count = 0
                 rmax = 0
+
                 try:
                     def find_solution(high_gas_fidelity):
+                        nonlocal rmax, solution
+                        rmax = 0.0
+                        solution = None
+
                         self.high_gas_fidelity = high_gas_fidelity
 
-                        solution = root(residuals,
-                                        self.states,
-                                        method = 'krylov',
-                                        # tol=self.error_tolerance,
-                                        # options={'maxiter': maxiter})
-                                            options={
-                                                    'maxiter': maxiter,
-                                                    'fatol': self.error_tolerance,     # absolute residual target
-                                                    #  slowing things down:
-                                                    # 'xatol': 1e-12,                  # avoid premature "small step" success
-                                                    # note that at the initial pass of residuals, we get a warning:
-                                                    # "invalid value encountered in scalar divide", which is benign
-                                                    'jac_options' :{
-                                                        'rdiff': 1e-4,   # larger relative perturbation step
-                                                    }
-                                                    }
-                                        )
-                        r = residuals(solution.x)
-                        rmax = np.max(np.abs(r))
-                        if rmax > self.error_tolerance:
-                            raise RuntimeError(f"{self.get_error_text(self.false_convergence_error)}: residual {rmax}, high_gas_fidelity {high_gas_fidelity}")
+                        # solution = root(residuals,
+                        #                 #  ????
+                        #                 # self.states,
+                        #                 self.states.copy(),
+                        #                 method = 'krylov',
+                        #                 # tol=self.error_tolerance,
+                        #                 # options={'maxiter': maxiter})
+                        #                     options={
+                        #                             'maxiter': maxiter,
+                        #                             'fatol': self.error_tolerance,     # absolute residual target
+                        #                             #  slowing things down:
+                        #                             # 'xatol': 1e-12,                  # avoid premature "small step" success
+                        #                             # note that at the initial pass of residuals, we get a warning:
+                        #                             # "invalid value encountered in scalar divide", which is benign
+                        #                             'line_search': None,
+                        #                             'jac_options' :{
+                        #                                 # 'rdiff': 1e-4,   # larger relative perturbation step
+                        #                                 'rdiff': 1e-4,
+                        #                                 'method': 'gmres',
+                        #                                 }
+                        #                             }
+                        # )
+
+                        # solution = root(
+                        #     residuals,
+                        #     self.states.copy(),
+                        #     method='hybr',
+                        #     options={
+                        #         'maxfev': 500,
+                        #         'xtol': 1e-8,
+                        #         'eps': 1e-8,
+                        #     }
+                        #                 )
+
+                        solution = newton_solver(
+                            residuals,
+                            self.states,
+                            tol=self.error_tolerance,
+                            maxiter=maxiter
+                        )
+
                         return solution
+
+                        # r = residuals(solution.x)
+                        # rmax = np.max(np.abs(r))
+                        # if rmax > self.error_tolerance:
+                        #     raise RuntimeError(f"{self.get_error_text(self.false_convergence_error)}: residual {rmax}, high_gas_fidelity {high_gas_fidelity}")
+                        # return solution
 
                     # iterate towards solution without time consuming calculations (e.g. Cantera chemical equilibrium)
                     solution = find_solution(high_gas_fidelity = False)
                     if solution.success:
                         # now iterate to precise high gas fidelity solution
-                        self.states = solution.x
+                        # ????
+                        # self.states = solution.x
+                        self.states[:] = solution.x
                         solution = find_solution(high_gas_fidelity = True)
 
-                    self.Do_Output('OD', point_time, self.no_error if solution.success else self.convergence_error)
+                    self.Do_Output('OD', point_time, self.no_error if solution.success else self.no_convergence_error)
 
                     if solution.success:
                         successcount = successcount + 1
                     else:
                         failedcount = failedcount + 1
                         print(f"Could not find a solution for point {point_time} with max {maxiter} iterations")
+
                 except Exception as e:
                     if rmax > self.error_tolerance:
                         error_index = self.false_convergence_error
                     else:
                         error_index = self.exception_error
+
                     self.Do_Output('OD', point_time, error_index)
-                    failedcount = failedcount + 1
+                    failedcount += 1
+
                     print(f"OD simulation: Error at point {point_time}: {e}")
+
+                    if solution is not None:
+                        print("Success:", solution.success)
+                        print("Message:", solution.message)
+                        print("Solver residual:", np.max(np.abs(solution.fun)))
+
+                    print("GSPy residual:", np.max(np.abs(self.errors)))
+
                     if not self.continue_next_OD_point_on_error:
                         break
 
@@ -824,63 +988,6 @@ class TSystemModel:
 
         # 2.1 keep track of last point_time value
         self.point_time = point_time
-
-    def vprint_states_and_errors_check(self):
-        self.vprint(f"Nr. of state variables: {len(self.states)}\nNr. of error equations: {len(self.errors)}")
-        if len(self.states) != len(self.errors):
-            raise ValueError("number of error equations must equal number of state variables")
-
-    def list_states_and_errors(self):
-        """Return aligned Markdown tables of system states and errors."""
-
-        def format_table(title, entries):
-
-            # Extract component and parameter names
-            rows = [
-                (
-                    str(entry["component_name"]).replace("|", r"\|"),
-                    str(entry["parameter_name"]).replace("|", r"\|")
-                )
-                for entry in entries
-            ]
-
-            # Determine column widths
-            index_width = max(5, len(str(len(rows) - 1)))
-            component_width = max(
-                9, *(len(component) for component, _ in rows)
-            )
-            name_width = max(
-                4, *(len(name) for _, name in rows)
-            )
-
-            # Model-specific title
-            title = self.model_name.upper() + " " + title
-
-            # Markdown table header
-            lines = [
-                f"### {title}",
-                f"| {'Index':>{index_width}} | "
-                f"{'Component':<{component_width}} | "
-                f"{'Name':<{name_width}} |",
-                f"|{'-' * (index_width + 1)}:|"
-                f"{'-' * (component_width + 2)}|"
-                f"{'-' * (name_width + 2)}|",
-            ]
-
-            # Table rows
-            for i, (component, name) in enumerate(rows):
-                lines.append(
-                    f"| {i:>{index_width}} | "
-                    f"{component:<{component_width}} | "
-                    f"{name:<{name_width}} |"
-                )
-
-            return "\n".join(lines)
-
-        states_table = format_table("States", self.state_names)
-        errors_table = format_table("Errors", self.error_names)
-
-        return states_table + "\n\n" + errors_table
 
     def prepare_output_table(self):
         #  collect output_rows in dataframe, for processing in OutputToCSV, Plot_X_nY_graph, PlotMaps etc.

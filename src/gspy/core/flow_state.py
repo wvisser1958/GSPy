@@ -3400,16 +3400,43 @@ class TFlowState:
     # combustor mixture equilibration
     # ------------------------------------------------------------------
 
+    # 10 Dec 2026 mod
+    # def equilibrate_quantity(self, constraint: str = "HP") -> None:
+    #     """
+    #     Equilibrate the gas quantity using the specified
+    #     thermodynamic constraint (HP, TP, SP, etc.).
+    #     """
+    #     self.gas_q.equilibrate(
+    #         constraint,
+    #         solver="auto",
+    #         max_iter=2000,
+    #     )
+    # def equilibrate_quantity(self, constraint: str = "HP") -> None:
+    #     # Equilibrate the combustor mixture at constant enthalpy and pressure.
+    #     # The underlying Cantera Solution is equilibrated first. Since changes
+    #     # made directly to gas_q.phase are not automatically reflected in the
+    #     # Quantity state, the equilibrated T, P, and Y are explicitly copied
+    #     # back into gas_q
+
+    #     gas_q = self.gas_q
+    #     phase = gas_q.phase
+
+    #     phase.equilibrate(constraint, solver="auto", max_iter=2000)
+
+    #     # this was dropped by Codex, however it is needed to ensure that the gas_q state is updated with the new equilibrium values
+    #     gas_q.TPY = phase.T, phase.P, phase.Y
+    #     final version:
     def equilibrate_quantity(self, constraint: str = "HP") -> None:
-        """
-        Equilibrate the gas quantity using the specified
-        thermodynamic constraint (HP, TP, SP, etc.).
-        """
-        self.gas_q.equilibrate(
-            constraint,
-            solver="auto",
-            max_iter=2000,
-        )
+        """Equilibrate the gas Quantity at the specified constraint."""
+
+        gas_q = self.gas_q
+        phase = gas_q.phase
+
+        phase.equilibrate(constraint, solver="auto", max_iter=2000)
+
+        # Explicitly synchronize the Quantity with the equilibrated
+        # Solution state. Required for reliable OD convergence.
+        gas_q.TPY = phase.T, phase.P, phase.Y
 
     def equilibrate_combustor_mixture(
         self,
