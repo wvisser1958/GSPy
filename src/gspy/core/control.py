@@ -15,6 +15,7 @@
 
 import numpy as np
 from gspy.core.base_component import TComponent
+from gspy.core.utils import format_value
 
 class TControl(TComponent):
     def __init__(self,
@@ -42,6 +43,7 @@ class TControl(TComponent):
                     OD_controlled_parameter_name = OD_controlled_parameter_name,
                     OD_controlled_parameter_norm_factor = OD_controlled_parameter_norm_factor,
                     point_time_value_array = point_time_value_array)
+        self._decimal_format = 2 # default decimal format for output table values of this control
 
     # 2.1
     def re_init_input(self,
@@ -161,7 +163,7 @@ class TControl(TComponent):
             # 2.1 if (self.system.descr is None) and (self.OD_controlled_parameter_name is not None):
             # Update the Description if there is no description yet or if the control is controlling a parameter (OD_controlled_parameter_name is not None)
             if (self.system.descr is None) or (self.OD_controlled_parameter_name is not None):
-                self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + str(point_time_input_value)
+                self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + format_value(point_time_input_value, decimals=self.decimal_format)
 
             # # if not((self.OD_end_value == None) or (self.OD_point_step_value == None)):
             #     #  2.1
@@ -207,3 +209,11 @@ class TControl(TComponent):
             out[self.name+"_setpoint"] = self.control_parameter_demand
             out[self.name+"_input"] = self.input_value
         return out
+
+    @property
+    def decimal_format(self):
+        return self._decimal_format
+
+    @decimal_format.setter
+    def decimal_format(self, value):
+        self._decimal_format = value
