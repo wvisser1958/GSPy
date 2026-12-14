@@ -205,6 +205,10 @@ class TSystemModel:
         self.dp_succeeded = False
         self.error_tolerance = 0.0001 # default error tolerance 0.1%, override if needed in main code
 
+        # default solver is Krylov, but can be changed to Newton-Raphson
+        # via SetDefaultNewtonRaphsonSolver() or SetSolverSettings()
+        self.SetDefaultKrylovSolver()
+
         # error code constants
         self.no_error = 0
         self.no_convergence_error = 1
@@ -590,6 +594,124 @@ class TSystemModel:
 
         return self.errors
 
+    def SetSolverSettings(
+            self,
+            *,
+            method='krylov',
+            jacobian_method='forward',
+            fatol=1e-5,
+            maxiter=100,
+            rdiff=1e-4,
+            xdiff=1e-5):
+
+        self.solver_method = method.lower()
+        self.solver_jacobian_method = jacobian_method.lower()
+        self.solver_fatol = fatol
+        self.solver_maxiter = maxiter
+        self.solver_rdiff = rdiff
+        self.solver_xdiff = xdiff
+
+    def SetDefaultKrylovSolver(self):
+        self.SetSolverSettings(method = 'krylov')
+
+    def SetDefaultNewtonRaphsonSolver(self):
+        self.SetSolverSettings(method = 'newton-raphson')
+
+    # private method to solve the system of equations using the specified solver method
+    def _solve(self, residuals, x0):
+
+        def newton_solver(residuals, x0, fatol, maxiter,
+                        xdiff=1e-5, jacobian_method='forward'):
+
+            if jacobian_method not in ('forward', 'backward', 'central'):
+                raise ValueError(f"Invalid Jacobian method: {jacobian_method}")
+
+            x = np.asarray(x0, dtype=float).copy()
+
+            for iteration in range(maxiter + 1):
+                f = residuals(x).copy()
+                rmax = np.max(np.abs(f))
+
+                if rmax <= fatol:
+                    return OptimizeResult(
+                        x=x,
+                        fun=f,
+                        success=True,
+                        nit=iteration,
+                        message="Newton convergence achieved."
+                    )
+
+                if iteration == maxiter:
+                    break
+
+                n = len(x)
+                J = np.zeros((len(f), n))
+
+                for i in range(n):
+
+                    if jacobian_method in ('forward', 'central'):
+                        xp = x.copy()
+                        xp[i] += xdiff
+                        fp = residuals(xp).copy()
+
+                    if jacobian_method in ('backward', 'central'):
+                        xm = x.copy()
+                        xm[i] -= xdiff
+                        fm = residuals(xm).copy()
+
+                    if jacobian_method == 'forward':
+                        J[:, i] = (fp - f) / xdiff
+
+                    elif jacobian_method == 'backward':
+                        J[:, i] = (f - fm) / xdiff
+
+                    elif jacobian_method == 'central':
+                        J[:, i] = (fp - fm) / (2 * xdiff)
+
+                dx = np.linalg.solve(J, -f)
+                x += dx
+
+            return OptimizeResult(
+                x=x,
+                fun=f,
+                success=False,
+                nit=iteration,
+                message="Maximum Newton iterations reached."
+            )
+
+        x0 = np.asarray(x0, dtype=float).copy()
+
+        if self.solver_method == 'krylov':
+
+            return root(
+                residuals,
+                x0,
+                method='krylov',
+                options={
+                    'maxiter': self.solver_maxiter,
+                    'fatol': self.solver_fatol,
+                    'jac_options': {
+                        'rdiff': self.solver_rdiff
+                    }
+                }
+            )
+
+        elif self.solver_method == 'newton-raphson':
+
+            return newton_solver(
+                residuals,
+                x0,
+                fatol=self.solver_fatol,
+                maxiter=self.solver_maxiter,
+                xdiff=self.solver_xdiff,
+                jacobian_method=self.solver_jacobian_method
+            )
+
+        else:
+            raise ValueError(
+                f"Unknown solver method: {self.solver_method}"
+            )
+
     def Run_DP_simulation(self, targets = None, *, descr = None):
         # 2.1 Codex 2026-11-23 10:39 CET
         self.dp_succeeded = False
@@ -628,15 +750,7 @@ class TSystemModel:
                         residuals.append((actual - targetvalue) / (F_norm or targetvalue))
                     return residuals
 
-                solution = root(
-                    targetresiduals,
-                    [1.0] * len(targets),
-                    method='krylov',
-                    options={
-                        'maxiter': 100,
-                        'fatol': self.error_tolerance,
-                        'jac_options': {'rdiff': 1e-4},
-                    },
+                solution = self._solve(targetresiduals, [1.0] * len(targets)
                 )
 
                 if not solution.success:
@@ -686,65 +800,6 @@ class TSystemModel:
                 "Must run a successful design-point simulation before running off-design."
             )
 
-        def newton_solver(residuals, x0, tol, maxiter,
-                        h=1e-5, jacobian_method='forward'):
-
-            x = x0.copy()
-
-            for iteration in range(maxiter + 1):
-                f = residuals(x).copy()
-                rmax = np.max(np.abs(f))
-
-                if rmax <= tol:
-                    return OptimizeResult(
-                        x=x,
-                        fun=f,
-                        success=True,
-                        nit=iteration,
-                        message="Newton convergence achieved."
-                    )
-
-                if iteration == maxiter:
-                    break
-
-                n = len(x)
-                J = np.zeros((len(f), n))
-
-                for i in range(n):
-
-                    if jacobian_method in ('forward', 'central'):
-                        xp = x.copy()
-                        xp[i] += h
-                        fp = residuals(xp).copy()
-
-                    if jacobian_method in ('backward', 'central'):
-                        xm = x.copy()
-                        xm[i] -= h
-                        fm = residuals(xm).copy()
-
-                    if jacobian_method == 'forward':
-                        J[:, i] = (fp - f) / h
-
-                    elif jacobian_method == 'backward':
-                        J[:, i] = (f - fm) / h
-
-                    elif jacobian_method == 'central':
-                        J[:, i] = (fp - fm) / (2 * h)
-
-                    else:
-                        raise ValueError("Invalid Jacobian method.")
-
-                dx = np.linalg.solve(J, -f)
-                x += dx
-
-            return OptimizeResult(
-                x=x,
-                fun=f,
-                success=False,
-                nit=iteration,
-                message="Maximum Newton iterations reached."
-            )
-
         def residuals(states):
             # residuals will return residuals of system conservation equations, schedules, limiters etc.
             # the residuals are the errors returned by Do_Run
@@ -752,12 +807,7 @@ class TSystemModel:
             # errors = self.Do_Run('OD', point_time, states)
             # return errors
             # Return an independent residual vector to the numerical solver (copy of the errors array) to avoid overwriting the internal state of the system model.:
-
-            #  ?
             return self.Do_Run('OD', point_time, states).copy()
-            # e = self.Do_Run('OD', point_time, states)
-            # e = self.Do_Run('OD', point_time, states).copy()
-            # return e
 
         # 2.1 Codex 2026-11-23 22:09 CET
         # if self.states.size != len(self.state_names):
@@ -795,54 +845,9 @@ class TSystemModel:
 
                         self.high_gas_fidelity = high_gas_fidelity
 
-                        # solution = root(residuals,
-                        #                 #  ????
-                        #                 # self.states,
-                        #                 self.states.copy(),
-                        #                 method = 'krylov',
-                        #                 # tol=self.error_tolerance,
-                        #                 # options={'maxiter': maxiter})
-                        #                     options={
-                        #                             'maxiter': maxiter,
-                        #                             'fatol': self.error_tolerance,     # absolute residual target
-                        #                             #  slowing things down:
-                        #                             # 'xatol': 1e-12,                  # avoid premature "small step" success
-                        #                             # note that at the initial pass of residuals, we get a warning:
-                        #                             # "invalid value encountered in scalar divide", which is benign
-                        #                             'line_search': None,
-                        #                             'jac_options' :{
-                        #                                 # 'rdiff': 1e-4,   # larger relative perturbation step
-                        #                                 'rdiff': 1e-4,
-                        #                                 'method': 'gmres',
-                        #                                 }
-                        #                             }
-                        # )
-
-                        # solution = root(
-                        #     residuals,
-                        #     self.states.copy(),
-                        #     method='hybr',
-                        #     options={
-                        #         'maxfev': 500,
-                        #         'xtol': 1e-8,
-                        #         'eps': 1e-8,
-                        #     }
-                        #                 )
-
-                        solution = newton_solver(
-                            residuals,
-                            self.states,
-                            tol=self.error_tolerance,
-                            maxiter=maxiter
-                        )
+                        solution = self._solve(residuals, self.states)
 
                         return solution
-
-                        # r = residuals(solution.x)
-                        # rmax = np.max(np.abs(r))
-                        # if rmax > self.error_tolerance:
-                        #     raise RuntimeError(f"{self.get_error_text(self.false_convergence_error)}: residual {rmax}, high_gas_fidelity {high_gas_fidelity}")
-                        # return solution
 
                     # iterate towards solution without time consuming calculations (e.g. Cantera chemical equilibrium)
                     solution = find_solution(high_gas_fidelity = False)
