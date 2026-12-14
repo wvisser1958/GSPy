@@ -284,6 +284,9 @@ def scalar(x):
 def scalar_dict(d):
     return {k: scalar(v) for k, v in d.items()}
 
+def format_value(value, decimals=2):
+    return f"{value:.0f}" if value % 1 == 0 else f"{value:.{decimals}f}"
+
 #  under development ?
 # def static_from_total(q_tot, A=None,
 #                       p_lo_fac=0.05, p_hi_fac=0.999999, rtol=1e-8):
