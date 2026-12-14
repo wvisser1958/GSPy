@@ -380,8 +380,8 @@ class TSystemModel:
             # Extract component and parameter names
             rows = [
                 (
-                    str(entry["component_name"]).replace("|", r"\|"),
-                    str(entry["parameter_name"]).replace("|", r"\|")
+                    str(entry["owner"].name).replace("|", r"\|"),
+                    str(entry["descr"]).replace("|", r"\|")
                 )
                 for entry in entries
             ]
@@ -419,8 +419,8 @@ class TSystemModel:
 
             return "\n".join(lines)
 
-        states_table = format_table("States", self.state_names)
-        errors_table = format_table("Errors", self.error_names)
+        states_table = format_table("States", self.states_metadata)
+        errors_table = format_table("Errors", self.errors_metadata)
 
         return states_table + "\n\n" + errors_table
 
