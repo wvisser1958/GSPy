@@ -603,6 +603,10 @@ class TSystemModel:
         self.descr = descr
         self.high_gas_fidelity = True
         self.Run_count = 0
+        # define output units
+        for comp in self.component_run_list:
+            self.output_units_dict.update(comp.get_output_units())
+        self.output_units_dict.update(self.get_output_units())
 
         try:
             # Heat sinks add a design-point heat-balance equation.
@@ -1024,10 +1028,11 @@ class TSystemModel:
     #     self.vprint("output saved in "+outputcsvfilename)
 
     def OutputToCSV(self):
-        # define output units
-        for comp in self.component_run_list:
-            self.output_units_dict.update(comp.get_output_units())
-        self.output_units_dict.update(self.get_output_units())
+        # 2.1 Already done at design point
+        # # define output units
+        # for comp in self.component_run_list:
+        #     self.output_units_dict.update(comp.get_output_units())
+        # self.output_units_dict.update(self.get_output_units())
 
         os.makedirs(self.output_dir_path, exist_ok=True)
         outputcsvfilename = os.path.join(

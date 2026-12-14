@@ -165,7 +165,12 @@ class TControl(TComponent):
             if (self.system.descr is None) or ("Control: " + self.name + ", " in self.system.descr):
                 # create a message for the output table, describing the control and its input value
                 if  (self.OD_controlled_parameter_name is not None):
-                    self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + format_value(point_time_input_value, decimals=self.decimal_format)
+                    # self.system.descr = "Control: " + self.name + ", " + str(self.OD_controlled_parameter_name) + " = " + format_value(point_time_input_value, decimals=self.decimal_format)
+                    self.system.descr = (
+                        f"Control: {self.name}, {self.OD_controlled_parameter_name} = "
+                        f"{format_value(point_time_input_value, decimals=self.decimal_format)}"
+                        f" {self.owner.output_units_dict.get(self.OD_controlled_parameter_name, '')}"
+                    )
                 else:
                     self.system.descr = "Control: " + self.name + ", input = " + format_value(point_time_input_value, decimals=self.decimal_format)
 
