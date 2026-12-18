@@ -203,6 +203,8 @@ def main():
 
     run_OD = True
 
+    turbojet.AddOutputBreak()
+
     if run_OD:
         # run the Off-Design (OD) simulation, to find the steady state operating points for all fsys.inputpoints
         # turbojet.mode = 'OD'
@@ -229,9 +231,9 @@ def main():
                             # 4 Y paramaeter column names with labels and color
                             [   ("T4",              "TIT [K]",                  "blue"),
                                 ("T5",              "EGT [K]",                  "blue"),
-                                ("W2",              "Inlet mass flow [kg/s]",   "blue"),
-                                ("Wf_Combustor1",   "Fuel flow [kg/s]",         "blue"),
-                                ("FN",              "Net thrust [kN]",          "blue")            ])
+                                ("W2",              "W2 [kg/s]",   "blue"),
+                                ("Wf_Combustor1",   "WF [kg/s]",         "blue"),
+                                ("FN",              "FN [kN]",          "blue")            ])
 
      # Create component map plots with operating lines if available
     turbojet.PlotMaps()

@@ -30,8 +30,9 @@ from gspy.core.heatsink import THeatsink
 from gspy.core.base_component import TComponent
 from gspy.core.shaft_component import TShaftComponent
 from gspy.core.constants import OUTPUT_BREAK_ROW
-# ???
 from scipy.optimize import OptimizeResult
+#  WV 16-12-2026
+from matplotlib.text import Text
 
 DEFAULT_YAML = "jetsurf.yaml"
 DEFAULT_VERBOSE = True
@@ -158,7 +159,7 @@ class TSystemModel:
                     self.vprint(sp.name, thermo.min_temp, thermo.max_temp)
 
         # use dictionary for gas path conditions oriented by gas path station number
-        self.gaspath_conditions = {}
+        self.gaspath_flowstates = {}
 
         #  2.1
         self.sys_enable_liquid_water = sys_enable_liquid_water
@@ -1257,7 +1258,15 @@ class TSystemModel:
             )
 
         fig.suptitle(title, fontsize=14)
+
+        # 17-12-2026
+        for text in fig.findobj(match=Text):
+            text.set_fontsize(text.get_fontsize() * 1.6)
+        # fig.font_scale=1.6
+        fig.subplots_adjust(top=0.94)
+
         fig.tight_layout(rect=[0, 0, 1, 0.96])
+
 
         if do_show:
             plt.show()

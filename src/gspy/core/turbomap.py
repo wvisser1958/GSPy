@@ -124,7 +124,9 @@ class TTurboMap(TMap):
         for index, beta_value in enumerate(np.asarray(self.beta_values, dtype=float)):
             x = x_array[:, index]
             y = y_array[:, index]
-            ax.plot(x, y, linewidth=0.25, linestyle='dotted', color='dimgray', zorder=2)
+            # WV 16-12-2026: make Betalines more visible. After all, if not needed we already have the option to hide them
+            # ax.plot(x, y, linewidth=0.25, linestyle='dotted', color='dimgray', zorder=2)
+            ax.plot(x, y, linewidth=0.4, linestyle='dotted', color='black', zorder=2)
             label_txt = self._format_beta_label(beta_value, with_prefix=(index == (n_beta -1 )))
             dy = (index % 2) * 6 - 3
             self._annotate_line_end(
@@ -321,6 +323,9 @@ class TTurboMap(TMap):
             map_title = map_title + ' (scaled to DP)'
 
         self.map_figure.suptitle(map_title)
+        # WV 16-12-2026, reduce wasted space
+        self.font_scale=1.6
+        self.map_figure.subplots_adjust(top=0.94)
 
         self.set_scaled_arrays(use_scaled_map)
 

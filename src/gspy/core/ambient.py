@@ -55,7 +55,7 @@ class TAmbient(TComponent):
                                             RH=RH,
                                             dry_X=self.system.air_X)
 
-        self.system.gaspath_conditions[self.station_nr] = self.fs_ambient
+        self.system.gaspath_flowstates[self.station_nr] = self.fs_ambient
 
         self.fs_out_output_species = list(ambient_output_species or [])
         self.fs_out_output_species_indices = [
@@ -291,7 +291,7 @@ class TAmbient(TComponent):
         #     # this quantity is then further copied along the gaspath in the system model
         #     # 2.1 obsolete
         #     # self.Gas_Ambient = ct.Quantity(self.owner.gas)
-        #     # self.owner.gaspath_conditions[self.station_nr] = self.Gas_Ambient
+        #     # self.owner.gaspath_flowstates[self.station_nr] = self.Gas_Ambient
         # if self.Tsa == None:
         #     # Tsa not defined, use standard atmosphere
         #     self.Tsa = ac.std_atm.alt2temp(self.Altitude, alt_units='m', temp_units='K')

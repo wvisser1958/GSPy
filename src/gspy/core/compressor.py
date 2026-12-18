@@ -157,7 +157,7 @@ class TCompressor(TTurboComponent):
                 )
 
                 #  add to station conditions dictionary
-                self.system.gaspath_conditions[bleed.station_in] = bleed.fs_in
+                self.system.gaspath_flowstates[bleed.station_in] = bleed.fs_in
 
                 # now delta of compression power due to the bleed is
                 dHW_bleeds_total = dHW_bleeds_total + dHW_bleed
@@ -169,6 +169,9 @@ class TCompressor(TTurboComponent):
             self.PW = dHW_no_bleeds*(1 - total_all_bleed_fractions) + dHW_bleeds_total
 
         self.shaft.PW_sum = self.shaft.PW_sum - self.PW
+
+        #  WV 16-12-2026
+        self.SM = self.map.SurgeMargin(self.fs_in.Wc, self.PR)
 
         self.Add_Q_to_fs_out()
 
@@ -184,6 +187,7 @@ class TCompressor(TTurboComponent):
     # 2.0.0.0
     def get_outputs(self):
         out = super().get_outputs()
+        out[f"SM{self.id}%"] = self.SM
         if self.Bleeds != None:
             for bleed in self.Bleeds:
                 out.update(bleed.get_outputs())

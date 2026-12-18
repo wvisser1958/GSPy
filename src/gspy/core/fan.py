@@ -298,8 +298,8 @@ class TFan(TTurboComponent):
         # calculate parameters for output
         # 2.1 obsolete ? self.Wc = fu.scalar(self.fs_in.mass) * fu.GetFlowCorrectionFactor(self.fs_in)
 
-        # assigne fs_out_duct to gaspath_conditions dictionary, for the core flow already done in TGaspath parent class
-        self.system.gaspath_conditions[self.station_out_duct] = self.fs_out_duct
+        # assigne fs_out_duct to gaspath_flowstates dictionary, for the core flow already done in TGaspath parent class
+        self.system.gaspath_flowstates[self.station_out_duct] = self.fs_out_duct
         return self.fs_out, self.fs_out_duct
 
     def PrintPerformance(self, mode, point_time):
