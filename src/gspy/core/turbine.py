@@ -210,10 +210,10 @@ class TTurbine(TTurboComponent):
                 self.PW = self.DHW * self.Etamechdes
                 self.shaft.PW_sum = self.shaft.PW_sum + self.PW
 
-            # reset fs_out to gaspath_conditions dictionary (because link broken by adding cooling flow to fs_out
+            # reset fs_out to gaspath_flowstates dictionary (because link broken by adding cooling flow to fs_out
             #                                                self.fs_out = self.fs_out + cf.fs_out)
             # 2.1 moved to end, after adding Q effect
-            # self.system.gaspath_conditions[self.station_out] = self.fs_out
+            # self.system.gaspath_flowstates[self.station_out] = self.fs_out
 
             self.PWdes = self.PW
 
@@ -306,16 +306,16 @@ class TTurbine(TTurboComponent):
             if self.ierror_shaftpw is not None:
                 self.system.errors[self.ierror_shaftpw] = self.shaft.PW_sum / self.PWdes
 
-            # reset fs_out to gaspath_conditions dictionary (because link broken by adding cooling flow to fs_out
+            # reset fs_out to gaspath_flowstates dictionary (because link broken by adding cooling flow to fs_out
             #                                                self.fs_out = self.fs_out + cf.fs_out)
             # 2.1 obsolete, done in TGaspath
-            # self.system.gaspath_conditions[self.station_out] = self.fs_out
+            # self.system.gaspath_flowstates[self.station_out] = self.fs_out
         # ******************** end OD off design mode *************************
 
         self.Add_Q_to_fs_out()
 
-        # reset fs_out to gaspath_conditions dictionary (because link broken by adding cooling flow to fs_out)
-        self.system.gaspath_conditions[self.station_out] = self.fs_out
+        # reset fs_out to gaspath_flowstates dictionary (because link broken by adding cooling flow to fs_out)
+        self.system.gaspath_flowstates[self.station_out] = self.fs_out
 
         return self.fs_out
 

@@ -1125,7 +1125,7 @@ class TExhaustNozzle(TGaspath):
         # add gross thrust to system level thrust (note that multiple propelling nozzles may exist)
         self.system.FG = self.system.FG + self.FG
         self.A_throat_geom = self.A_throat / self.CDdes
-        self.system.gaspath_conditions[self.station_throat] = self.fs_throat
+        self.system.gaspath_flowstates[self.station_throat] = self.fs_throat
 
         self.Add_Q_to_fs_out()
 

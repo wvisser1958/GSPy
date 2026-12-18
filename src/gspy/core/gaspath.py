@@ -71,7 +71,7 @@ class TGaspath(TComponent):
                                               enable_liquid_water=self.enable_liquid_water)
 
     def Run(self, mode, point_time):
-        self.fs_in = self.system.gaspath_conditions[self.station_in]
+        self.fs_in = self.system.gaspath_flowstates[self.station_in]
 
         if mode == 'DP':
             self.fs_in_des.copy_from(self.fs_in,
@@ -84,7 +84,7 @@ class TGaspath(TComponent):
         # if heathpaths, add Q
         self.Add_Q_to_fs_in_q(mode)
 
-        self.system.gaspath_conditions[self.station_out] = self.fs_out
+        self.system.gaspath_flowstates[self.station_out] = self.fs_out
         return self.fs_out
 
     def Add_Q_to_fs_in_q(self, mode):

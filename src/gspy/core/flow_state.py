@@ -883,6 +883,9 @@ class TFlowState:
         raise AttributeError("HP is write-only")
 
     @HP.setter
+    #  note that H here is total enthalpy, not specific enthalpy.  The HP setter will convert to specific enthalpy for the gas_q.HP setter.
+    #  this is contrary to the Cantera convention, where HP is specific enthalpy.  This is done to allow for conservation of total enthalpy in the presence of liquid water.
+    #  we try to use H for total and h for specific enthalpy
     def HP(self, args):
         H, P = args
 

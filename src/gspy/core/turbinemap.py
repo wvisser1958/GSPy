@@ -15,6 +15,8 @@
 
 import numpy as np
 from gspy.core.turbomap import TTurboMap
+#  WV 16-12-2026
+from matplotlib.text import Text
 
 class TTurbineMap(TTurboMap):
     def __init__(self, host_component, name, MapFileName, OL_xcol, OL_Ycol, ShaftString, Ncmapdes, Betamapdes):
@@ -136,6 +138,11 @@ class TTurbineMap(TTurboMap):
                     lambda data: data[self.PR_comp_param].to_numpy(),
                     include_design_point=do_plot_design_point,
                     include_off_design=do_plot_series)
+
+        #  WV 16-12-2026
+        for text in self.map_figure.findobj(match=Text):
+            text.set_fontsize(text.get_fontsize() * self.font_scale)
+        self.map_figure.tight_layout()
 
         self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 

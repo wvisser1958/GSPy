@@ -556,8 +556,8 @@ class TCombustor(TGaspath):
             Pout = Pin * PRfund * self.PRdes
             self.fs_out.HP = self.fs_out.H_total, Pout
 
-            # we redefined gas_out, so we must reassing self.gas_out to fsys.gaspath_conditions[self.station_out]
-            self.system.gaspath_conditions[self.station_out] = self.fs_out
+            # we redefined gas_out, so we must reassing self.gas_out to fsys.gaspath_flowstates[self.station_out]
+            self.system.gaspath_flowstates[self.station_out] = self.fs_out
             return self.fs_out.T
 
         super().Run(mode, point_time)

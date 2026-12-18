@@ -15,6 +15,9 @@
 
 import numpy as np
 from gspy.core.turbomap import TTurboMap
+#  WV 16-12-2026
+from matplotlib.text import Text
+from scipy.interpolate import PchipInterpolator
 
 class TCompressorMap(TTurboMap):
     def __init__(self, host_component, name, MapFileName, OL_xcol, OL_Ycol, ShaftString, Ncmapdes, Betamapdes):
@@ -33,6 +36,21 @@ class TCompressorMap(TTurboMap):
         self.nc_values, self.beta_values, self.pr_array = self.ReadNcBetaCrossTable(self.map_file, 'PRESSURE RATIO')
         dummy_value, self.sl_wc_array, self.sl_pr_array = self.ReadNcBetaCrossTable(self.map_file, 'SURGE LINE')
         self.DefineInterpolationFunctions()
+        #  16-12-2026
+        self.stall_line = PchipInterpolator(
+                                            self.sl_wc_array,
+                                            self.sl_pr_array[0],
+                                            extrapolate=True
+                                        )
+
+    #  WV 16-12-2026
+    def SurgeMargin(self, Wc, PR):
+        """Return pressure-ratio-based surge margin in percent. PR at the same Wc"""
+        PR_map = PR/(self.SF_pr_deter + 1)/(self.SFmap_PR) + 1
+        Wc_map = Wc/self.SF_wc_deter/self.SFmap_Wc
+        PR_stall = self.stall_line(Wc_map)
+        return 100.0 * (PR_stall / PR_map - 1.0)
+
 
     def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
         super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
@@ -89,6 +107,11 @@ class TCompressorMap(TTurboMap):
                 lambda data: data[self.PR_comp_param].to_numpy(),
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
+
+        #  WV 16-12-2026
+        for text in self.map_figure.findobj(match=Text):
+            text.set_fontsize(text.get_fontsize() * self.font_scale)
+        self.map_figure.tight_layout()
 
         self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 

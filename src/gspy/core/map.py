@@ -64,6 +64,9 @@ class TMap:
         # if not os.path.isdir(output_dir):
         #     os.makedirs(output_dir)
 
+        #  WV 16-12-2026, default font scale. Can be adapted for example when plots needed in 2 column paper publications
+        self.font_scale=1.0
+
     def get_map_figure_file_path(self, prefix="", suffix="", dual=False):
         """Build the plot filename at the time it is requested."""
         stem = f"{prefix}{self.name}{'_dual' if dual else ''}{suffix}"

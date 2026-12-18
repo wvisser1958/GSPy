@@ -257,7 +257,7 @@ def main():
         # turbofan.Run_OD_simulation('10000m / Ma 0.8')
         turbofan.AddOutputBreak()
         turbofan.ambient.SetConditions('OD', Altitude=10000, Mach=0.8)
-        fuel_control.set_input_normalization_factor(0.7)
+        fuel_control.set_input_normalization_factor(0.5)
         turbofan.Run_OD_simulation('Cruise at 10000m / Ma 0.8')
 
         # # sweep T4 at typical cruise condition 10k / Ma 0.8:
