@@ -52,8 +52,8 @@ class TCompressorMap(TTurboMap):
         return 100.0 * (PR_stall / PR_map - 1.0)
 
 
-    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
-        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
+    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix="", text_scale=1.0):
+        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix, text_scale=text_scale)
 
         if use_scaled_map:
             self.compSlWcArrayValues = self.sl_wc_array * self.SFmap_Wc
@@ -109,14 +109,12 @@ class TCompressorMap(TTurboMap):
                 include_off_design=do_plot_series)
 
         #  WV 16-12-2026
-        for text in self.map_figure.findobj(match=Text):
-            text.set_fontsize(text.get_fontsize() * self.font_scale)
-        self.map_figure.tight_layout()
+        self.scale_figure_text()
 
         self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 
-    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
-        super().PlotDualMap(eta_name, use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
+    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix="", text_scale=1.0):
+        super().PlotDualMap(eta_name, use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix, text_scale=text_scale)
 
         # Plot Wc-Eta top subplot
         for index, NcValue in enumerate(self.NcArrayValues):
@@ -175,4 +173,7 @@ class TCompressorMap(TTurboMap):
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
         # self.dual_map_figure.tight_layout()
+
+        self.scale_figure_text()
+
         self.dual_map_figure.savefig(self.get_map_figure_file_path(prefix, suffix, dual=True))

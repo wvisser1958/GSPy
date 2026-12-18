@@ -20,6 +20,8 @@ from scipy.interpolate import griddata
 from scipy.interpolate import SmoothBivariateSpline
 from scipy.ndimage import gaussian_filter
 import os
+#  WV 16-12-2026
+from matplotlib.text import Text
 # from gspy.core import sys_global as fg
 
 class TMap:
@@ -65,7 +67,7 @@ class TMap:
         #     os.makedirs(output_dir)
 
         #  WV 16-12-2026, default font scale. Can be adapted for example when plots needed in 2 column paper publications
-        self.font_scale=1.0
+        self.text_scale=1.0
 
     def get_map_figure_file_path(self, prefix="", suffix="", dual=False):
         """Build the plot filename at the time it is requested."""
@@ -98,9 +100,17 @@ class TMap:
             print(f"Map file '{self.map_dir_path / filename}' does not exist.")
 
     # Map plotting routine
-    def PlotMap(self, prefix="", suffix=""):
+    def PlotMap(self, *, prefix="", suffix="", text_scale = 1.0):
         # Note; images are plotted in an output folder, if you use Windows, mind that a Windows Explorer feature treats this folder
         #       as a pictures folder, this means is doesnt update the cahnged date when images are overwritten!
         #       https://stackoverflow.com/questions/49039581/matplotlib-savefig-will-not-overwrite-old-files
         self.map_figure = plt.figure(num=self.name, figsize = self.map_size)
         self.main_plot_axis = self.map_figure.gca()
+        self.text_scale = text_scale
+
+    #  WV 16-12-2026
+    def scale_figure_text(self):
+        if self.map_figure:
+            for text in self.map_figure.findobj(match=Text):
+                text.set_fontsize(text.get_fontsize() * self.text_scale)
+            self.map_figure.tight_layout()

@@ -793,16 +793,16 @@ class TSystemModel:
 
         self.dp_succeeded = True
 
-    # 2.1
-    def get_value_at_point_time(self, a_point_time):
-        if len(self.input_points) == 0:
-            raise RuntimeError("Number of input points cannot be 0")
-        elif len(self.input_points) == 1:
-            return float(self.input_points[0, 1])
-        else:
-            times = self.input_points[:, 0]
-            values = self.input_points[:, 1]
-            return float(np.interp(a_point_time, times, values))
+    # 3.0 obsolete
+    # def get_value_at_point_time(self, a_point_time):
+    #     if len(self.input_points) == 0:
+    #         raise RuntimeError("Number of input points cannot be 0")
+    #     elif len(self.input_points) == 1:
+    #         return float(self.input_points[0, 1])
+    #     else:
+    #         times = self.input_points[:, 0]
+    #         values = self.input_points[:, 1]
+    #         return float(np.interp(a_point_time, times, values))
 
     def Run_OD_simulation(self, descr = None, reinit_states_and_errors = True):
         # 2.1 Codex 2026-11-23 10:39 CET
@@ -1075,7 +1075,8 @@ class TSystemModel:
             xcol,
             ycollist,
             do_show=False,
-            exclude_errors=True):
+            exclude_errors=True,
+            text_scale = 1.0):
 
         self.prepare_output_table()
 
@@ -1261,12 +1262,9 @@ class TSystemModel:
 
         # 17-12-2026
         for text in fig.findobj(match=Text):
-            text.set_fontsize(text.get_fontsize() * 1.6)
-        # fig.font_scale=1.6
+            text.set_fontsize(text.get_fontsize() * text_scale)
         fig.subplots_adjust(top=0.94)
-
         fig.tight_layout(rect=[0, 0, 1, 0.96])
-
 
         if do_show:
             plt.show()
@@ -1282,8 +1280,8 @@ class TSystemModel:
             "x-4y plot saved in " + jpg_filename
         )
 
-    def PlotMaps(self, prefix="", suffix=""):
+    def PlotMaps(self, *, prefix="", suffix="", text_scale = 1.0):
         self.prepare_output_table()
 
         for comp in self.component_run_list:
-            comp.PlotMaps(prefix=prefix, suffix=suffix)
+            comp.PlotMaps(prefix=prefix, suffix=suffix, text_scale=text_scale)

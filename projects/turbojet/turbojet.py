@@ -233,10 +233,11 @@ def main():
                                 ("T5",              "EGT [K]",                  "blue"),
                                 ("W2",              "W2 [kg/s]",   "blue"),
                                 ("Wf_Combustor1",   "WF [kg/s]",         "blue"),
-                                ("FN",              "FN [kN]",          "blue")            ])
+                                ("FN",              "FN [kN]",          "blue")            ],
+                            text_scale=1.0)
 
      # Create component map plots with operating lines if available
-    turbojet.PlotMaps()
+    turbojet.PlotMaps(text_scale=1.0)
 
     print("end of running turbojet simulation")
 

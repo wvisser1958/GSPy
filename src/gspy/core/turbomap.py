@@ -18,6 +18,8 @@ import matplotlib.pyplot as plt
 from gspy.core.map import TMap
 from scipy.interpolate import RegularGridInterpolator
 from gspy.core.constants import OUTPUT_BREAK_ROW
+#  WV 16-12-2026
+from matplotlib.text import Text
 
 # from gspy.core import sys_global as fg
 
@@ -311,8 +313,8 @@ class TTurboMap(TMap):
             self.EtaArrayValues = self.eta_array
 
     # Map plotting routine
-    def PlotMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix=""):
-        super().PlotMap(prefix=prefix, suffix=suffix)
+    def PlotMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix="", text_scale=1.0):
+        super().PlotMap(prefix=prefix, suffix=suffix, text_scale=text_scale)
         # Set map title
         map_title = self.name
 
@@ -332,7 +334,7 @@ class TTurboMap(TMap):
     # This plot consists of two subplots
     #  1.5 new eta_name parameter so we can also plot fan maps
     # def PlotDualMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True):
-    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix=""):
+    def PlotDualMap(self, eta_name = 'Eta_is_', use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, *, prefix="", suffix="", text_scale=1.0):
         # Store plot under a different name, override map file name
         # reuse the map_figure_file_path and map size class parameters
         # 1.4
@@ -364,3 +366,11 @@ class TTurboMap(TMap):
         self.dual_map_figure.suptitle(map_title)
 
         self.set_scaled_arrays(use_scaled_map)
+
+    #  WV 16-12-2026
+    def scale_figure_text(self):
+        super().scale_figure_text()
+        if self.dual_map_figure:
+            for text in self.dual_map_figure.findobj(match=Text):
+                text.set_fontsize(text.get_fontsize() * self.text_scale)
+            self.dual_map_figure.tight_layout()

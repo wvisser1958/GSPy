@@ -644,7 +644,9 @@ class TCombustor(TGaspath):
         else: # OD off-design
             # if for off-design T4 input is needed: just do it using a TControl for T4
             # so the old method of version 2.0 is abandoned here
-            CalcEndConditions(point_time, mode) # just calculate using self.Wf
+            #  3.0 only if Wf > 0
+            if self.Wf > c.W_ABS_TOL:
+                CalcEndConditions(point_time, mode) # just calculate using self.Wf
 
         #  add fuel to system level total fuel flow
         self.system.WF = self.system.WF + self.Wf

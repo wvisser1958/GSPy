@@ -63,8 +63,8 @@ class TTurbineMap(TTurboMap):
         # self.get_map_pr = RegularGridInterpolator((self.nc_values, self.beta_values), self.pr_array, bounds_error=False, fill_value=None)
         self.DefineInterpolationFunctions()
 
-    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
-        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
+    def PlotMap(self, use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix="", text_scale=1.0):
+        super().PlotMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix, text_scale=text_scale)
 
         if self.LegacyMap:
             # Plot Wc-PR
@@ -140,14 +140,12 @@ class TTurbineMap(TTurboMap):
                     include_off_design=do_plot_series)
 
         #  WV 16-12-2026
-        for text in self.map_figure.findobj(match=Text):
-            text.set_fontsize(text.get_fontsize() * self.font_scale)
-        self.map_figure.tight_layout()
+        self.scale_figure_text()
 
         self.map_figure.savefig(self.get_map_figure_file_path(prefix, suffix))
 
-    def PlotDualMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix=""):
-        super().PlotDualMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix)
+    def PlotDualMap(self, use_scaled_map = False, do_plot_design_point = False, do_plot_series = False, nc_labels_use_scaling = True, beta_lines = True, beta_label_side = 'end', *, prefix="", suffix="", text_scale=1.0):
+        super().PlotDualMap(use_scaled_map, do_plot_design_point, do_plot_series, nc_labels_use_scaling, prefix=prefix, suffix=suffix, text_scale=text_scale)
 
         # Plot Pr-Eta top subplot
         for index, NcValue in enumerate(self.NcArrayValues):
@@ -204,5 +202,8 @@ class TTurbineMap(TTurboMap):
                 lambda data: data[self.Wc_in_param].to_numpy(),
                 include_design_point=do_plot_design_point,
                 include_off_design=do_plot_series)
-        # self.dual_map_figure.tight_layout()
+
+        #  WV 16-12-2026
+        self.scale_figure_text()
+
         self.dual_map_figure.savefig(self.get_map_figure_file_path(prefix, suffix, dual=True))

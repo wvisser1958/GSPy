@@ -27,6 +27,8 @@ class TControl(TComponent):
                  OD_controlled_parameter_name=None,
                  OD_controlled_parameter_norm_factor = None,
                  point_time_value_array = None,
+                #   3.0
+                 active = True,
                  **kwargs):
         # note that, if OD_controlledparname != None:
         #    OD_startvalue, OD_endvalue, OD_pointstepvalue represent the values of the OD_controlledparname
@@ -42,7 +44,9 @@ class TControl(TComponent):
                     OD_point_step_value = OD_point_step_value,
                     OD_controlled_parameter_name = OD_controlled_parameter_name,
                     OD_controlled_parameter_norm_factor = OD_controlled_parameter_norm_factor,
-                    point_time_value_array = point_time_value_array)
+                    point_time_value_array = point_time_value_array,
+                    #   3.0
+                     active = active)
         self._decimal_format = 2 # default decimal format for output table values of this control
 
     # 2.1
@@ -64,7 +68,8 @@ class TControl(TComponent):
                         #                     [4.5, 10],
                         #                     [5.0, 9]
                         #                 ])
-                        point_time_value_array = None):
+                        point_time_value_array = None,
+                        active = True):
         self.map_filename = map_filename # for use in customized child classes, e.g. with lookup tables
         if DP_input_value is not None:
             self.DP_input_value = DP_input_value
@@ -104,6 +109,9 @@ class TControl(TComponent):
             if (abs(OD_point_step_value) == 0) or ((OD_end_value - OD_start_value) * OD_point_step_value < 0):
                 raise Exception("Invalid control variable begin, end and step values")
 
+        # 3.0
+        self.active = active
+
         return self.get_OD_input_points()
 
     def set_input_normalization_factor(self, norm_factor):
@@ -136,13 +144,24 @@ class TControl(TComponent):
             # return np.arange(0, point_count, 1)
             return self.OD_input_points
 
+    def get_OD_input_value_at_point_time(self, a_point_time):
+        if len(self.OD_input_points) == 0:
+            raise RuntimeError("Number of input points cannot be 0")
+        elif len(self.OD_input_points) == 1:
+            return float(self.OD_input_points[0, 1])
+        else:
+            times = self.OD_input_points[:, 0]
+            values = self.OD_input_points[:, 1]
+            return float(np.interp(a_point_time, times, values))
+
     def Run(self, mode, point_time):
         if mode == 'DP':
             # in case of DP control
             self.input_value = self.DP_input_value
-        else:
-            # 2.1 WV
-            point_time_input_value = self.system.get_value_at_point_time(point_time)
+        elif self.active:
+            # 3.0 WV must be able to have more that one control series, keep separate (not via system)
+            # point_time_input_value = self.system.get_value_at_point_time(point_time)
+            point_time_input_value = self.get_OD_input_value_at_point_time(point_time)
             if self.OD_controlled_parameter_name == None:
                 # just simple open loop control
                 # 2.0 OK Allow single value input of OD_start_value only
@@ -184,8 +203,12 @@ class TControl(TComponent):
             #     #  2.1
             #     # self.control_parameter_demand = self.control_parameter_demand + self.OD_input_points[point_time] * self.OD_point_step_value
             # self.control_parameter_demand = point_time_input_value
-            self.control_parameter_demand = self.system.get_value_at_point_time(point_time)
+            # self.control_parameter_demand = self.system.get_value_at_point_time(point_time)
+            self.control_parameter_demand = self.get_OD_input_value_at_point_time(point_time)
+        else:
+            # control not active
             pass
+        pass
 
     # 1.1 WV PostRun evaluates the equation for controlling parameter named OD_controlledparName to input
     # note that anything calculated in PostRun will not end up in the output_dict !

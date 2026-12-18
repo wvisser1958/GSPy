@@ -169,10 +169,10 @@ class TTurboComponent(TGaspath):
             Eta = (1 - w) * Eta0 + w * Eta1
             return Wc, PR, Eta
 
-    def PlotMaps(self, prefix="", suffix=""): # Plot performance in map(s) override to add dual plotting option
-        super().PlotMaps(prefix=prefix, suffix=suffix)
+    def PlotMaps(self, prefix="", suffix="", text_scale = 1.0): # Plot performance in map(s) override to add dual plotting option
+        super().PlotMaps(prefix=prefix, suffix=suffix, text_scale=text_scale)
         if self.map != None:
-            self.map.PlotDualMap(use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, prefix=prefix, suffix=suffix)
+            self.map.PlotDualMap(use_scaled_map = True, do_plot_design_point = True, do_plot_series = True, prefix=prefix, suffix=suffix, text_scale=text_scale)
             # 1.4
             # print(self.name + " map (dual) with operating curve saved in " + self.map.map_figure_file_path)
             print(f"{self.name} map (dual) with operating curve saved in {self.map.map_figure_file_path}")
